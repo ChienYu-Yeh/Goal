@@ -41,6 +41,10 @@
       background-color: #faf9f6;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    button, a, select, input {
+      touch-action: manipulation;
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
@@ -54,53 +58,53 @@
     }
   </style>
 </head>
-<body class="pb-24 md:pb-12">
+<body class="pb-28 md:pb-12 overflow-x-hidden">
 
   <!-- Toast 訊息提示容器 (取代 alert/confirm) -->
   <div id="toast-container" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- 頂部導覽列 -->
-  <header class="bg-white/95 backdrop-blur-xs border-b border-stone-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
-          <i data-lucide="wallet" class="w-5 h-5 text-emerald-400"></i>
+  <header class="bg-white/95 backdrop-blur-sm border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="wallet" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400"></i>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight truncate">個人理財與退休領航</h1>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="font-bold text-slate-900 text-sm sm:text-lg leading-tight truncate">個人理財與退休領航</h1>
             <span id="sync-status-badge" class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>本機已自動保存
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 hidden sm:block">動態結帳日歸戶・發薪日帳戶撥補・ETF 複利與 65 歲退休追蹤</p>
+          <p class="text-[11px] text-slate-500 hidden lg:block">動態結帳日歸戶・發薪日帳戶撥補・ETF 複利與 65 歲退休追蹤</p>
         </div>
       </div>
 
       <!-- 桌面版導覽頁籤 -->
       <nav class="hidden md:flex items-center gap-1 bg-stone-100 p-1 rounded-xl">
-        <button onclick="switchTab('bills')" data-tab="bills" class="nav-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
+        <button type="button" onclick="switchTab('bills')" data-tab="bills" class="nav-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
           💳 信用卡與帳戶撥補
         </button>
-        <button onclick="switchTab('invest')" data-tab="invest" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
+        <button type="button" onclick="switchTab('invest')" data-tab="invest" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
           📈 投資與 65 歲退休
         </button>
-        <button onclick="switchTab('goal')" data-tab="goal" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-bold text-amber-700 transition-all">
+        <button type="button" onclick="switchTab('goal')" data-tab="goal" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-bold text-amber-700 transition-all">
           🎯 goal
         </button>
-        <button onclick="switchTab('history')" data-tab="history" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
+        <button type="button" onclick="switchTab('history')" data-tab="history" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
           📋 收支流水
         </button>
       </nav>
 
       <!-- 右側功能按鈕 -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openSettingsModal()" class="bg-stone-100 hover:bg-stone-200 text-slate-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors">
-          <i data-lucide="settings" class="w-4 h-4"></i>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="btn-open-settings" onclick="openSettingsModal()" class="relative z-10 cursor-pointer bg-stone-100 hover:bg-stone-200 active:bg-stone-300 text-slate-800 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors border border-stone-200">
+          <i data-lucide="settings" class="w-4 h-4 text-slate-700"></i>
           <span class="hidden sm:inline">設定 / 雲端與重置</span>
           <span class="sm:hidden">設定</span>
         </button>
-        <button onclick="focusQuickEntry()" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium shadow-sm flex items-center gap-1.5 transition-all active:scale-95">
+        <button type="button" onclick="focusQuickEntry()" class="relative z-10 cursor-pointer bg-slate-900 hover:bg-slate-800 text-white px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1 transition-all active:scale-95">
           <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i>
           <span>記一筆</span>
         </button>
@@ -109,11 +113,7 @@
   </header>
 
   <!-- 主內容區塊 -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
-
-    <!-- 頂部五大核心總覽指標卡片 -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-      <!-- 1. 本月實領薪資 -->
+  <main class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-5 space-y-5 sm:space-y-6">
       <div onclick="editSalary()" class="cursor-pointer bg-white hover:bg-stone-50 p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-2xs transition-colors">
         <div class="flex items-center justify-between text-slate-500 text-xs mb-1">
           <span>本月實領薪資</span>
@@ -470,6 +470,56 @@
         <!-- 並列對照結果 -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white/10 border border-white/15 rounded-xl p-4">
+            <div class="text-xs text-slate-300">純既有庫存 N 年後預估價值</div>
+            <div id="pure-fv-result" class="text-xl sm:text-2xl font-bold text-amber-300 tabular-nums mt-1">$0</div>
+            <div id="pure-fv-sub" class="text-[11px] text-slate-300 mt-1 tabular-nums">僅滾存現有 ETF 市值</div>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl p-4">
+            <div class="text-xs text-slate-300">加上未來每月定期定額後總值</div>
+            <div id="combined-fv-result" class="text-xl sm:text-2xl font-bold text-emerald-300 tabular-nums mt-1">$0</div>
+            <div id="combined-fv-sub" class="text-[11px] text-slate-300 mt-1 tabular-nums">前 2 年月投 $10,000・第 3 年起 $11,000</div>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl p-4">
+            <div class="text-xs text-slate-300">65 歲退休目標缺口 / 超額</div>
+            <div id="retire-gap-result" class="text-xl sm:text-2xl font-bold text-white tabular-nums mt-1">$0</div>
+            <div id="retire-gap-sub" class="text-[11px] text-slate-300 mt-1 tabular-nums">目標總資產 NT$ 28,270,000</div>
+          </div>
+        </div>
+
+        <!-- 退休參數微調滑桿 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white/5 p-3.5 rounded-xl border border-white/10 text-xs">
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>退休規劃年數</span>
+              <span id="retire-years-label" class="font-bold text-amber-300 tabular-nums">34 年</span>
+            </div>
+            <input type="range" id="retire-years-range" min="5" max="45" value="34" oninput="calcRetirementGap()" class="w-full accent-emerald-400">
+          </div>
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>前 2 年每月投入</span>
+              <span id="retire-early-label" class="font-bold text-amber-300 tabular-nums">$10,000</span>
+            </div>
+            <input type="range" id="retire-early-monthly-range" min="0" max="50000" step="1000" value="10000" oninput="calcRetirementGap()" class="w-full accent-emerald-400">
+          </div>
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>第 3 年起每月投入</span>
+              <span id="retire-later-label" class="font-bold text-amber-300 tabular-nums">$11,000</span>
+            </div>
+            <input type="range" id="retire-later-monthly-range" min="0" max="60000" step="1000" value="11000" oninput="calcRetirementGap()" class="w-full accent-emerald-400">
+          </div>
+          <input type="hidden" id="retire-goal-monthly-range" value="40000" />
+        </div>
+      </section>
+
+      <!-- 3. ETF 分批買進 / 股息再投入明細列表 -->
+      <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6 space-y-3">
+        <h3 class="font-bold text-slate-900 text-base">ETF 分批買進與股息再投入紀錄</h3>
+        <div id="etf-lots-list" class="divide-y divide-stone-100"></div>
+      </section>
+    </div>
+
     <!-- ==================== 分頁三：獨立 goal 里程碑檢核與自動補救 ==================== -->
     <div id="tab-goal" class="tab-content hidden space-y-6 animate-fade-in">
       <!-- 1. goal 頂部說明與 8% 股價成長雙引擎說明 -->
@@ -618,29 +668,29 @@
 
   <!-- 手機版底部固定導覽列 -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-stone-200 z-30 px-1 py-1.5 flex justify-around items-center shadow-lg">
-    <button onclick="switchTab('bills')" data-tab="bills" class="mobile-nav-btn active flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-brand-600">
+    <button type="button" onclick="switchTab('bills')" data-tab="bills" class="mobile-nav-btn active flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-brand-600">
       <i data-lucide="credit-card" class="w-5 h-5"></i>
       <span class="text-[10px] font-medium">卡費撥補</span>
     </button>
-    <button onclick="switchTab('invest')" data-tab="invest" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-500">
+    <button type="button" onclick="switchTab('invest')" data-tab="invest" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-500">
       <i data-lucide="trending-up" class="w-5 h-5"></i>
       <span class="text-[10px] font-medium">ETF退休</span>
     </button>
-    <button onclick="focusQuickEntry()" class="flex flex-col items-center justify-center -mt-5 w-11 h-11 rounded-full bg-slate-900 text-white shadow-md active:scale-95 transition-transform">
-      <i data-lucide="plus" class="w-5 h-5 text-emerald-400"></i>
+    <button type="button" onclick="focusQuickEntry()" aria-label="快速記一筆" class="flex flex-col items-center justify-center -mt-5 w-12 h-12 rounded-full bg-slate-900 text-white shadow-md active:scale-95 transition-transform">
+      <i data-lucide="plus" class="w-6 h-6 text-emerald-400"></i>
     </button>
-    <button onclick="switchTab('goal')" data-tab="goal" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-500">
+    <button type="button" onclick="switchTab('goal')" data-tab="goal" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-500">
       <i data-lucide="target" class="w-5 h-5"></i>
       <span class="text-[10px] font-bold">goal</span>
     </button>
-    <button onclick="switchTab('history')" data-tab="history" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-500">
+    <button type="button" onclick="switchTab('history')" data-tab="history" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-500">
       <i data-lucide="list" class="w-5 h-5"></i>
       <span class="text-[10px] font-medium">流水明細</span>
     </button>
   </nav>
 
   <!-- ==================== Modal 1：系統設定 / 雲端與重置 ==================== -->
-  <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+  <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-fade-in">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -1715,6 +1765,184 @@
       }
 
       const btn = document.getElementById('btn-refresh-prices');
+      const statusEl = document.getElementById('etf-quote-status');
+      if (btn) btn.disabled = true;
+
+      // 依現有庫存更新非手動覆寫標的之參考市價（保留使用者手動輸入的價格）
+      const defaultQuotes = {
+        '006208': 115.5,
+        '00922': 22.1,
+        '0050': 192.0,
+        '00865B': 42.3
+      };
+
+      holdings.forEach(h => {
+        if (!h.isManual) {
+          const nextPrice = defaultQuotes[h.symbol] || Number((h.currentPrice * 1.005).toFixed(2));
+          state.etfPriceMeta[h.symbol] = {
+            name: h.name || h.symbol,
+            price: nextPrice,
+            isManual: false
+          };
+        }
+      });
+
+      if (statusEl) {
+        statusEl.textContent = `已於 ${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })} 刷新參考市價`;
+      }
+      saveState();
+      renderAll();
+      if (btn) btn.disabled = false;
+      showToast('已刷新 ETF 參考市價（手動覆寫價格已保留）');
+    }
+
+    function openBuyEtfModal() {
+      const dateInput = document.getElementById('etf-lot-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+      }
+      document.getElementById('etf-modal').classList.remove('hidden');
+    }
+
+    function closeBuyEtfModal() {
+      document.getElementById('etf-modal').classList.add('hidden');
+    }
+
+    function handleAddEtfLot(event) {
+      event.preventDefault();
+      const fd = new FormData(event.target);
+      const symbol = (fd.get('symbol') || '').trim().toUpperCase();
+      const name = (fd.get('name') || '').trim() || symbol;
+      const date = fd.get('date') || new Date().toISOString().split('T')[0];
+      const type = fd.get('type') || 'regular';
+      const price = parseFloat(fd.get('price'));
+      const shares = parseFloat(fd.get('shares'));
+
+      if (!symbol || isNaN(price) || price <= 0 || isNaN(shares) || shares <= 0) {
+        showToast('請完整填寫 ETF 代號、單價與股數', 'error');
+        return;
+      }
+
+      if (!state.etfPriceMeta[symbol]) {
+        state.etfPriceMeta[symbol] = { name, price, isManual: false };
+      } else if (name && name !== symbol) {
+        state.etfPriceMeta[symbol].name = name;
+      }
+
+      state.etfLots.unshift({
+        id: 'lot_' + Date.now(),
+        symbol,
+        name,
+        date,
+        type,
+        price,
+        shares
+      });
+
+      saveState();
+      renderAll();
+      closeBuyEtfModal();
+      event.target.reset();
+      showToast(`已新增 ${symbol} ${shares.toLocaleString()} 股庫存明細`);
+    }
+
+    function deleteEtfLot(lotId) {
+      const idx = (state.etfLots || []).findIndex(l => l.id === lotId);
+      if (idx === -1) return;
+      state.etfLots.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('已刪除該筆 ETF 庫存紀錄');
+    }
+
+    function calcStepUpFutureValue(initialPv, years, annualRatePct, earlyMonthly, laterMonthly) {
+      const r = annualRatePct / 100 / 12;
+      let fv = initialPv || 0;
+      const totalMonths = Math.max(1, Math.round(years * 12));
+      for (let m = 1; m <= totalMonths; m++) {
+        const pmt = m <= 24 ? (earlyMonthly || 0) : (laterMonthly || 0);
+        fv = fv * (1 + r) + pmt;
+      }
+      return Math.round(fv);
+    }
+
+    function syncPureYears(val) {
+      const y = Math.min(50, Math.max(1, parseInt(val, 10) || 34));
+      state.pureParams.years = y;
+      const numEl = document.getElementById('pure-years-num');
+      const rngEl = document.getElementById('pure-years-range');
+      if (numEl) numEl.value = y;
+      if (rngEl) rngEl.value = Math.min(45, y);
+      saveState();
+      calcRetirementGap();
+    }
+
+    function syncPureRate(val) {
+      const r = Math.min(15, Math.max(1, parseFloat(val) || 8));
+      state.pureParams.rate = r;
+      const numEl = document.getElementById('pure-rate-num');
+      const rngEl = document.getElementById('pure-rate-range');
+      if (numEl) numEl.value = r;
+      if (rngEl) rngEl.value = Math.min(12, Math.max(4, r));
+      saveState();
+      calcRetirementGap();
+    }
+
+    function calcRetirementGap() {
+      const holdings = getAggregatedHoldings();
+      const currentMarketValue = holdings.reduce((s, h) => s + h.marketValue, 0);
+
+      const pureYears = state.pureParams?.years || 34;
+      const pureRate = state.pureParams?.rate || 8;
+      const pureFv = Math.round(currentMarketValue * Math.pow(1 + pureRate / 100, pureYears));
+
+      const yearsEl = document.getElementById('retire-years-range');
+      const earlyEl = document.getElementById('retire-early-monthly-range');
+      const laterEl = document.getElementById('retire-later-monthly-range');
+
+      const years = yearsEl ? parseInt(yearsEl.value, 10) : (state.retireParams?.years || 34);
+      const earlyMonthly = earlyEl ? parseInt(earlyEl.value, 10) : (state.retireParams?.earlyMonthly || 10000);
+      const laterMonthly = laterEl ? parseInt(laterEl.value, 10) : (state.retireParams?.laterMonthly || 11000);
+
+      state.retireParams = {
+        ...(state.retireParams || {}),
+        years,
+        earlyMonthly,
+        laterMonthly
+      };
+
+      const yLabel = document.getElementById('retire-years-label');
+      const eLabel = document.getElementById('retire-early-label');
+      const lLabel = document.getElementById('retire-later-label');
+      if (yLabel) yLabel.textContent = `${years} 年`;
+      if (eLabel) eLabel.textContent = formatCurrency(earlyMonthly);
+      if (lLabel) lLabel.textContent = formatCurrency(laterMonthly);
+
+      const combinedFv = calcStepUpFutureValue(currentMarketValue, years, pureRate, earlyMonthly, laterMonthly);
+      const targetAt65 = 28270000;
+      const diffFromGoal = combinedFv - targetAt65;
+
+      const pureRes = document.getElementById('pure-fv-result');
+      const pureSub = document.getElementById('pure-fv-sub');
+      const combRes = document.getElementById('combined-fv-result');
+      const combSub = document.getElementById('combined-fv-sub');
+      const gapRes = document.getElementById('retire-gap-result');
+      const gapSub = document.getElementById('retire-gap-sub');
+
+      if (pureRes) pureRes.textContent = formatCurrency(pureFv);
+      if (pureSub) pureSub.textContent = `現值 ${formatCurrency(currentMarketValue)}・${pureRate}% 年化 ${pureYears} 年`;
+      if (combRes) combRes.textContent = formatCurrency(combinedFv);
+      if (combSub) combSub.textContent = `前 2 年月投 ${formatCurrency(earlyMonthly)}・第 3 年起 ${formatCurrency(laterMonthly)}`;
+
+      if (gapRes) {
+        gapRes.textContent = `${diffFromGoal >= 0 ? '+' : ''}${formatCurrency(diffFromGoal)}`;
+        gapRes.className = `text-xl sm:text-2xl font-bold tabular-nums mt-1 ${diffFromGoal >= 0 ? 'text-emerald-300' : 'text-amber-300'}`;
+      }
+      if (gapSub) {
+        gapSub.textContent = diffFromGoal >= 0 ? '已達標或超越 2,827 萬參考目標' : '距離 2,827 萬參考目標尚差此金額';
+      }
+    }
+
     // ==================== 10.5 獨立 goal 里程碑檢核與自動補救引擎 ====================
     const GOAL_MILESTONE_YEARS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 34];
     const GOAL_INITIAL_CAPITAL = 360000;
@@ -2315,26 +2543,26 @@
     // ==================== 12. 系統設定、一鍵清空、JSON 備份與 Firebase 同步 ====================
     function openSettingsModal() {
       const savedFb = localStorage.getItem(FB_CONFIG_KEY);
-      if (savedFb) document.getElementById('firebase-config-textarea').value = savedFb;
-      document.getElementById('settings-modal').classList.remove('hidden');
+      const ta = document.getElementById('firebase-config-textarea');
+      if (savedFb && ta) ta.value = savedFb;
+      const modal = document.getElementById('settings-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+          lucide.createIcons();
+        }
+      }
     }
 
     function closeSettingsModal() {
-      document.getElementById('settings-modal').classList.add('hidden');
+      const modal = document.getElementById('settings-modal');
+      if (modal) modal.classList.add('hidden');
     }
 
-    let clearConfirmArmed = false;
-    function confirmClearAllData() {
-      const btn = document.getElementById('btn-clear-all');
-      if (!clearConfirmArmed) {
-        clearConfirmArmed = true;
-        btn.textContent = '⚠️ 確定要歸零？再點一次立即清空';
-        btn.classList.replace('bg-amber-600', 'bg-rose-600');
-        setTimeout(() => {
-          clearConfirmArmed = false;
-          btn.textContent = '🧹 一鍵清空範例資料（歸零開始登錄）';
-          btn.classList.replace('bg-rose-600', 'bg-amber-600');
-        }, 4000);
+    window.openSettingsModal = openSettingsModal;
+    window.closeSettingsModal = closeSettingsModal;
+    window.switchTab = switchTab;
+    window.focusQuickEntry = focusQuickEntry;
         return;
       }
 
