@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>個人財務與複利儀表板</title>
+  <title>$記帳$</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,9 +71,9 @@
           💰
         </div>
         <div class="min-w-0 flex items-center gap-2 flex-wrap">
-          <h1 class="font-bold text-slate-900 text-sm sm:text-lg truncate">個人財務與複利儀表板</h1>
+          <h1 class="font-bold text-slate-900 text-sm sm:text-lg truncate">$記帳$</h1>
           <span id="sync-badge" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>本機已自動保存
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>● 本機已自動保存
           </span>
         </div>
       </div>
@@ -112,7 +112,19 @@
   <!-- 主內容區 -->
   <main class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-5">
 
-    <!-- ==================== 分頁 1：🏠 首頁（總覽儀表板 ＋ 極速記帳 ＋ 儲蓄專戶） ==================== -->
+    <!-- iPhone 捷徑靜默記帳確認橫幅 -->
+    <div id="shortcut-banner" class="hidden mb-4 bg-emerald-600 text-white rounded-2xl p-4 shadow-md flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">⚡</span>
+        <div>
+          <div class="font-extrabold text-sm">iPhone 捷徑靜默記帳已完成！</div>
+          <div id="shortcut-banner-detail" class="text-xs text-emerald-100 mt-0.5"></div>
+        </div>
+      </div>
+      <button type="button" id="btn-close-shortcut-banner" class="cursor-pointer bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">知道了</button>
+    </div>
+
+    <!-- ==================== 分頁 1：🏠 首頁 ==================== -->
     <section id="tab-home" class="tab-panel space-y-4 sm:space-y-5">
 
       <!-- 1. 單列收支快覽 -->
@@ -143,11 +155,11 @@
           <div class="flex items-center gap-1.5 min-w-0">
             <span>🎯</span>
             <span class="font-bold truncate">股票退休進度</span>
-            <span id="home-etf-val" class="text-emerald-300 font-extrabold tabular-nums">$360,000</span>
+            <span id="home-etf-val" class="text-emerald-300 font-extrabold tabular-nums">$0</span>
             <span class="text-slate-400 text-[11px] hidden sm:inline">/ 65歲目標 $28,270,000</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span id="home-goal-pct" class="text-xs font-extrabold text-amber-300 tabular-nums">1.3%</span>
+            <span id="home-goal-pct" class="text-xs font-extrabold text-amber-300 tabular-nums">0%</span>
             <span class="text-[11px] text-slate-300">檢核 ›</span>
           </div>
         </div>
@@ -185,17 +197,17 @@
           <div class="text-[11px] text-slate-400 mt-1">支援提領現金連動</div>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div id="card-kpi-bills" role="button" tabindex="0" class="cursor-pointer bg-white hover:bg-slate-50 active:bg-slate-100 p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs transition">
           <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
             <span>本期卡費總額</span>
-            <span class="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded text-[10px] font-semibold">含分期</span>
+            <span class="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded text-[10px] font-semibold">可調結帳日 ›</span>
           </div>
           <div id="kpi-bill-val" class="text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums">$0</div>
           <div id="kpi-next-bill-val" class="text-[11px] text-slate-500 mt-1 tabular-nums truncate">下期未出帳：$0</div>
         </div>
       </div>
 
-      <!-- 4. ⚡ 極速記帳面板（支援 10 大主類別 ＋ 自訂細項標籤與自由輸入） -->
+      <!-- 4. ⚡ 極速記帳面板 -->
       <div id="quick-record-section" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -213,7 +225,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
               <button type="button" data-mode="card" class="flow-btn cursor-pointer p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-left transition">
                 <div class="text-xs font-bold text-slate-900">💳 刷卡消費</div>
-                <div class="text-[10px] text-slate-500 mt-0.5">依結帳日自動歸戶</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">依實際結帳日歸戶</div>
               </button>
               <button type="button" data-mode="cash" class="flow-btn cursor-pointer p-2.5 rounded-xl border border-slate-200 bg-white text-left transition">
                 <div class="text-xs font-bold text-slate-900">💵 現金支出</div>
@@ -273,7 +285,7 @@
             </div>
           </div>
 
-          <!-- 主類別 ＋ 可打細項區塊 -->
+          <!-- 主類別 ＋ 消費細項區塊 -->
           <div id="wrap-quick-category" class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div class="sm:col-span-5">
@@ -289,10 +301,10 @@
                   <label for="input-quick-subitem" class="text-xs font-bold text-slate-700">消費細項（可直接輸入或點下方標籤）</label>
                   <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer">
                     <input type="checkbox" id="chk-save-subitem" class="rounded border-slate-300" />
-                    <span>存為常用細項</span>
+                    <span>存為此類別常用細項</span>
                   </label>
                 </div>
-                <input type="text" id="input-quick-subitem" placeholder="例：午餐、尿布奶粉、柴犬飼料、電費..."
+                <input type="text" id="input-quick-subitem" placeholder="例：早餐、咖啡、尿布、狗糧、電費..."
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 bg-white" />
               </div>
             </div>
@@ -309,7 +321,7 @@
           </div>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-            <span id="quick-mode-hint" class="text-xs text-slate-500">💡 刷卡消費將依結帳日自動歸入「本期帳單」或「下期未出帳」</span>
+            <span id="quick-mode-hint" class="text-xs text-slate-500">💡 刷卡消費將依卡片設定之「實際結帳日」自動歸入「本期帳單」或「下期未出帳」</span>
             <button type="submit" class="w-full sm:w-auto cursor-pointer bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-6 py-2.5 rounded-xl shadow-xs transition">
               ✓ 儲存並更新試算
             </button>
@@ -317,12 +329,12 @@
         </form>
       </div>
 
-      <!-- 5. 🏦 現金儲蓄專戶（各銀行目的存款追蹤） -->
+      <!-- 5. 🏦 銀行與專戶儲蓄 -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3.5">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="font-bold text-slate-900 text-base sm:text-lg">🏦 現金儲蓄專戶（目的存款追蹤）</h2>
+              <h2 class="font-bold text-slate-900 text-base sm:text-lg">🏦 銀行與專戶儲蓄（目的存款追蹤）</h2>
               <span id="savings-vault-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0 個專戶</span>
             </div>
             <p class="text-xs text-slate-500 mt-0.5">記錄另外存在不同銀行的目標存款，清楚掌握「手邊現金＋專戶儲蓄」總額</p>
@@ -352,7 +364,7 @@
 
     </section>
 
-    <!-- ==================== 分頁 2：💳 卡費撥補 ==================== -->
+    <!-- ==================== 分頁 2：💳 卡費撥補（可調整固定與本月實際結帳/扣款日） ==================== -->
     <section id="tab-bills" class="tab-panel hidden space-y-6">
       <div class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -370,23 +382,23 @@
       <div class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="font-bold text-slate-900 text-base sm:text-lg">💳 信用卡帳單與結帳日管理</h2>
-            <p class="text-xs text-slate-500">可直接在卡片上點擊修改既有基礎帳單金額，或刪除卡片</p>
+            <h2 class="font-bold text-slate-900 text-base sm:text-lg">💳 信用卡帳單與結帳日／扣款日管理</h2>
+            <p class="text-xs text-slate-500">每個月遇假日或大小月天數不同時，可直接點「📅 修改結帳/扣款日」或按 -1天 / +1天 微調，帳單歸戶與扣款倒數會即時重算</p>
           </div>
           <button type="button" id="btn-open-add-card" class="self-start sm:self-auto cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">
             ＋ 新增信用卡
           </button>
         </div>
-        <div id="cards-list-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="cards-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
     </section>
 
-    <!-- ==================== 分頁 3：📊 月收支報表（純原生 SVG 圓餅圖 ＋ 細項分布） ==================== -->
+    <!-- ==================== 分頁 3：📊 月收支報表 ==================== -->
     <section id="tab-monthly" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="font-bold text-slate-900 text-base sm:text-lg">📊 每月收支總覽與支出結構圓餅圖</h2>
-          <p class="text-xs text-slate-500">切換不同月份，檢視總收入、總支出、各主類別圓餅圖與細項統計</p>
+          <p class="text-xs text-slate-500">切換不同月份，檢視總收入、總支出、10 大主類別圓餅圖與細項統計</p>
         </div>
         <div class="flex items-center gap-2 self-start sm:self-auto">
           <button type="button" id="btn-month-prev" class="cursor-pointer px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm">
@@ -421,7 +433,7 @@
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
-        <h3 class="font-bold text-slate-900 text-base mb-4">🍩 當月各主類別支出圓餅圖（含細項小計）</h3>
+        <h3 class="font-bold text-slate-900 text-base mb-4">🍩 當月各主類別支出圓餅圖（點擊可展開細項小計）</h3>
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-5 flex flex-col items-center justify-center">
             <div id="monthly-pie-svg-wrap" class="w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center"></div>
@@ -608,7 +620,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-slate-900 text-base sm:text-lg">📋 全部收支與資金流水明細</h2>
-            <p class="text-xs text-slate-500">刪除任意紀錄時，系統會自動回沖對應的銀行帳戶、現金或卡費餘額</p>
+            <p class="text-xs text-slate-500">可搜尋細項或備註，刪除紀錄時會自動回沖對應銀行帳戶或現金餘額</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input type="text" id="input-history-search" placeholder="🔍 搜尋細項、分類或備註..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white text-slate-800" />
@@ -656,7 +668,7 @@
     </button>
   </nav>
 
-  <!-- ==================== 彈窗 1：⚙️ 設定 / 類別管理 / Firebase 雲端與重置 ==================== -->
+  <!-- ==================== 彈窗 1：⚙️ 設定 / 類別與雲端管理 ==================== -->
   <div id="modal-settings" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
@@ -665,7 +677,7 @@
       </div>
 
       <div class="p-5 space-y-5 overflow-y-auto">
-        <!-- 消費主類別與細項管理快捷區 -->
+        <!-- 消費主類別與細項管理 -->
         <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
           <div class="flex items-center justify-between">
             <h4 class="font-bold text-slate-900 text-sm">🏷️ 消費主類別與常用細項設定</h4>
@@ -741,7 +753,6 @@
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto">
-        <!-- 新增主類別表單 -->
         <form id="form-add-main-cat" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
           <div class="text-xs font-bold text-slate-700">＋ 新增主類別</div>
           <div class="flex gap-2">
@@ -755,13 +766,80 @@
           </div>
         </form>
 
-        <!-- 主類別列表（可改名、排序、刪除、管理底下細項標籤） -->
         <div id="cat-manager-list" class="space-y-3"></div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 彈窗 3：新增 / 編輯現金儲蓄專戶 ==================== -->
+  <!-- ==================== 彈窗 3：📅 編輯信用卡結帳日與扣款日（含固定預設＋本月實際覆蓋） ==================== -->
+  <div id="modal-edit-card-dates" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-blue-700 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <h3 id="edit-card-dates-title" class="font-bold text-base">📅 設定信用卡結帳日與扣款日</h3>
+        <button type="button" data-close-modal="modal-edit-card-dates" class="cursor-pointer px-2.5 py-1 rounded-lg bg-white/10 text-white text-sm font-bold">✕</button>
+      </div>
+
+      <form id="form-edit-card-dates" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="edit-dates-card-id" value="" />
+
+        <!-- 區塊 A：本月實際結帳日與扣款日（隨每月假日/大小月彈性調整） -->
+        <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-amber-950 text-xs sm:text-sm">📌 本月實際結帳／扣款日（可隨時調整）</h4>
+            <button type="button" id="btn-reset-override-dates" class="cursor-pointer text-[11px] font-bold text-blue-600 hover:underline">依預設重算</button>
+          </div>
+          <p class="text-[11px] text-amber-900 leading-relaxed">
+            遇到假日順延或大小月天數不同時，直接修改下方實際日期（或點 -1天 / +1天），系統會立刻重新判定交易落在「本期應繳」或「下期未出帳」。
+          </p>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">本月實際結帳截止日（此日含以前算本期）</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-shift-date="input-override-stmt" data-delta="-1" class="cursor-pointer px-2.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold shrink-0">-1天</button>
+                <input type="date" id="input-override-stmt" required class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-900 tabular-nums" />
+                <button type="button" data-shift-date="input-override-stmt" data-delta="1" class="cursor-pointer px-2.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold shrink-0">+1天</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">本月實際自動扣款日</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-shift-date="input-override-due" data-delta="-1" class="cursor-pointer px-2.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold shrink-0">-1天</button>
+                <input type="date" id="input-override-due" required class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-900 tabular-nums" />
+                <button type="button" data-shift-date="input-override-due" data-delta="1" class="cursor-pointer px-2.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold shrink-0">+1天</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 區塊 B：固定預設循環日與扣款帳戶 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <h4 class="font-bold text-slate-800 text-xs sm:text-sm">⚙️ 卡片常規預設（每月基準日與扣款帳戶）</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">常規每月結帳日</label>
+              <input type="number" id="input-default-stmt-day" required min="1" max="31" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">常規每月扣款日</label>
+              <input type="number" id="input-default-due-day" required min="1" max="31" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">綁定扣款銀行帳戶</label>
+            <select id="select-edit-card-acc" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800"></select>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl shadow-xs">
+          ✓ 儲存日期並立即重算帳單
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 4：新增 / 編輯現金儲蓄專戶 ==================== -->
   <div id="modal-savings-vault" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-emerald-700 text-white px-5 py-4 flex items-center justify-between">
@@ -808,7 +886,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 4：新增扣款帳戶 ==================== -->
+  <!-- ==================== 彈窗 5：新增扣款帳戶 ==================== -->
   <div id="modal-add-account" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
@@ -829,7 +907,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 5：新增信用卡 ==================== -->
+  <!-- ==================== 彈窗 6：新增信用卡 ==================== -->
   <div id="modal-add-card" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-blue-700 text-white px-5 py-4 flex items-center justify-between">
@@ -860,7 +938,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 6：新增 ETF 庫存 ==================== -->
+  <!-- ==================== 彈窗 7：新增 ETF 庫存 ==================== -->
   <div id="modal-add-etf" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-emerald-800 text-white px-5 py-4 flex items-center justify-between">
@@ -893,7 +971,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 7：通用修改金額視窗 ==================== -->
+  <!-- ==================== 彈窗 8：通用修改金額視窗 ==================== -->
   <div id="modal-edit-number" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -913,9 +991,9 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'chienyu_finance_state_v7';
-      const FB_CFG_KEY = 'chienyu_fb_cfg_v7';
-      const FB_VAULT_KEY = 'chienyu_fb_vault_v7';
+      const STORAGE_KEY = 'chienyu_finance_state_v8';
+      const FB_CFG_KEY = 'chienyu_fb_cfg_v8';
+      const FB_VAULT_KEY = 'chienyu_fb_vault_v8';
 
       const GOAL_INITIAL_CAPITAL = 360000;
       const GOAL_EARLY_MONTHLY = 10000;
@@ -924,7 +1002,6 @@
       const GOAL_FINAL_TARGET = 28270000;
       const GOAL_MILESTONES = [1, 2, 3, 5, 10, 15, 20, 25, 30, 34];
 
-      // 預設 10 大主類別（飲食、衣、住、行、育、樂、寵物、保險、税費、其他）及常用細項
       function getDefaultCategories() {
         return [
           { id: 'cat_food', icon: '🍱', name: '飲食', subItems: ['早餐', '午餐', '晚餐', '飲料咖啡', '超市食材'] },
@@ -959,6 +1036,58 @@
         return getTodayStr().slice(0, 7);
       }
 
+      function addDaysToDateStr(dateStr, deltaDays) {
+        const parts = dateStr.split('-');
+        const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        d.setDate(d.getDate() + deltaDays);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return yyyy + '-' + mm + '-' + dd;
+      }
+
+      function diffDaysFromToday(targetDateStr) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const parts = targetDateStr.split('-');
+        const target = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        return Math.round((target - today) / (1000 * 60 * 60 * 24));
+      }
+
+      function buildDateInMonth(year, month1to12, day) {
+        const maxDay = new Date(year, month1to12, 0).getDate();
+        const clamped = Math.min(Math.max(1, day), maxDay);
+        return year + '-' + String(month1to12).padStart(2, '0') + '-' + String(clamped).padStart(2, '0');
+      }
+
+      // 取得某張信用卡目前的「實際結帳截止日」與「實際扣款日」（優先使用本月自訂日期，若無則依固定日推算）
+      function getEffectiveCardDates(card) {
+        const now = new Date();
+        const curY = now.getFullYear();
+        const curM = now.getMonth() + 1;
+
+        let stmtDate = card.overrideStatementDate;
+        if (!stmtDate) {
+          stmtDate = buildDateInMonth(curY, curM, card.statementDay || 15);
+        }
+
+        let dueDate = card.overrideDueDate;
+        if (!dueDate) {
+          const stmtDayNum = parseInt(stmtDate.split('-')[2], 10);
+          const defaultDue = card.dueDay || 3;
+          if (defaultDue <= stmtDayNum) {
+            let nextM = curM + 1;
+            let nextY = curY;
+            if (nextM > 12) { nextM = 1; nextY += 1; }
+            dueDate = buildDateInMonth(nextY, nextM, defaultDue);
+          } else {
+            dueDate = buildDateInMonth(curY, curM, defaultDue);
+          }
+        }
+
+        return { stmtDate: stmtDate, dueDate: dueDate };
+      }
+
       function getEmptyStructure() {
         return {
           salary: 37000,
@@ -971,11 +1100,11 @@
             { id: 'acc_post', name: '中華郵政', balance: 0 }
           ],
           cards: [
-            { id: 'card_cathay', name: '國泰卡', statementDay: 29, dueDay: 13, accountId: 'acc_cathay', currentBase: 0, nextBase: 0 },
-            { id: 'card_ctbc', name: '中信卡', statementDay: 5, dueDay: 23, accountId: 'acc_taishin', currentBase: 0, nextBase: 0 },
-            { id: 'card_taishin', name: '台新卡', statementDay: 2, dueDay: 17, accountId: 'acc_taishin', currentBase: 0, nextBase: 0 },
-            { id: 'card_esun', name: '玉山卡', statementDay: 27, dueDay: 12, accountId: 'acc_esun', currentBase: 0, nextBase: 0 },
-            { id: 'card_fubon', name: '富邦卡', statementDay: 14, dueDay: 30, accountId: 'acc_post', currentBase: 0, nextBase: 0 }
+            { id: 'card_cathay', name: '國泰卡', statementDay: 29, dueDay: 13, overrideStatementDate: '', overrideDueDate: '', accountId: 'acc_cathay', currentBase: 0, nextBase: 0 },
+            { id: 'card_ctbc', name: '中信卡', statementDay: 5, dueDay: 23, overrideStatementDate: '', overrideDueDate: '', accountId: 'acc_taishin', currentBase: 0, nextBase: 0 },
+            { id: 'card_taishin', name: '台新卡', statementDay: 2, dueDay: 17, overrideStatementDate: '', overrideDueDate: '', accountId: 'acc_taishin', currentBase: 0, nextBase: 0 },
+            { id: 'card_esun', name: '玉山卡', statementDay: 27, dueDay: 12, overrideStatementDate: '', overrideDueDate: '', accountId: 'acc_esun', currentBase: 0, nextBase: 0 },
+            { id: 'card_fubon', name: '富邦卡', statementDay: 14, dueDay: 30, overrideStatementDate: '', overrideDueDate: '', accountId: 'acc_post', currentBase: 0, nextBase: 0 }
           ],
           savingsVaults: [],
           etfHoldings: [],
@@ -1017,7 +1146,7 @@
 
       let state = (function () {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY);
+          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('chienyu_finance_state_v7');
           if (saved) {
             const parsed = JSON.parse(saved);
             const merged = Object.assign(getEmptyStructure(), parsed);
@@ -1068,7 +1197,7 @@
         if (!badge) return;
         if (status === 'cloud') {
           badge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>☁️ 雲端已連線';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>☁️ Firebase 雲端已連線';
           if (modalBadge) modalBadge.textContent = '目前：☁️ 已連線 Firebase';
         } else if (status === 'error') {
           badge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
@@ -1076,7 +1205,7 @@
           if (modalBadge) modalBadge.textContent = '目前：雲端連線異常';
         } else {
           badge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>本機已自動保存';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>● 本機已自動保存';
           if (modalBadge) modalBadge.textContent = '目前：本機儲存';
         }
       }
@@ -1096,7 +1225,6 @@
         }
       }
 
-      // ==================== 彈窗控制 ====================
       function openModal(id) {
         const el = document.getElementById(id);
         if (el) el.classList.add('is-open');
@@ -1117,7 +1245,6 @@
         setTimeout(function () { input.focus(); }, 60);
       }
 
-      // ==================== 分頁切換 ====================
       function switchTab(tabName) {
         activeTab = tabName;
         document.querySelectorAll('.tab-panel').forEach(function (panel) {
@@ -1174,7 +1301,7 @@
         const subs = catObj && Array.isArray(catObj.subItems) ? catObj.subItems : [];
 
         if (subs.length === 0) {
-          chipsWrap.innerHTML = '<span class="text-[11px] text-slate-400">可直接在上方輸入細項名稱，並勾選「存為常用細項」</span>';
+          chipsWrap.innerHTML = '<span class="text-[11px] text-slate-400">可直接在上方輸入細項名稱，並勾選「存為此類別常用細項」</span>';
         } else {
           chipsWrap.innerHTML =
             '<span class="text-[10px] font-bold text-slate-400 mr-0.5">常用細項：</span>' +
@@ -1208,7 +1335,6 @@
         renderSubItemChips();
       }
 
-      // 渲染「消費主類別與細項管理」視窗內容
       function renderCategoryManagerModal() {
         const listEl = document.getElementById('cat-manager-list');
         if (!listEl) return;
@@ -1231,8 +1357,6 @@
                   '<button type="button" data-cat-del="' + cat.id + '" class="cursor-pointer px-2 py-1 rounded bg-rose-50 text-rose-600 text-xs font-bold">刪除</button>' +
                 '</div>' +
               '</div>' +
-
-              '<!-- 細項標籤列 -->' +
               '<div class="flex flex-wrap gap-1.5 items-center pt-1 border-t border-slate-100">' +
                 subs.map(function (sub, sIdx) {
                   return (
@@ -1257,7 +1381,9 @@
         const accSel = document.getElementById('select-quick-account');
         if (cardSel) {
           cardSel.innerHTML = state.cards.map(function (c) {
-            return '<option value="' + c.id + '">' + c.name + '（結帳 ' + c.statementDay + '日）</option>';
+            const eff = getEffectiveCardDates(c);
+            const shortStmt = eff.stmtDate.slice(5).replace('-', '/');
+            return '<option value="' + c.id + '">' + c.name + '（本期結帳 ' + shortStmt + '）</option>';
           }).join('');
         }
         if (accSel) {
@@ -1301,7 +1427,7 @@
           cardWrap.classList.remove('hidden');
           accWrap.classList.add('hidden');
           catWrap.classList.remove('hidden');
-          hint.textContent = '💡 刷卡消費將依結帳日自動歸入「本期帳單」或「下期未出帳」';
+          hint.textContent = '💡 刷卡消費將依卡片設定之「實際結帳日」自動歸入「本期帳單」或「下期未出帳」';
         } else if (mode === 'cash') {
           panel.classList.add('hidden');
           catWrap.classList.remove('hidden');
@@ -1330,7 +1456,7 @@
         }
       }
 
-      // ==================== 🏦 現金儲蓄專戶渲染 ====================
+      // ==================== 🏦 銀行與專戶儲蓄渲染 ====================
       function renderSavingsVaults() {
         const vaults = state.savingsVaults || [];
         const vaultTotal = vaults.reduce(function (s, v) { return s + (Number(v.amount) || 0); }, 0);
@@ -1373,7 +1499,7 @@
         }).join('');
       }
 
-      // ==================== 📊 月收支報表與原生 SVG 圓餅圖（含細項小計） ====================
+      // ==================== 📊 月收支報表與原生 SVG 圓餅圖 ====================
       function getMonthSummary(ym) {
         const monthTxs = (state.transactions || []).filter(function (tx) {
           return tx.date && tx.date.slice(0, 7) === ym;
@@ -1496,7 +1622,7 @@
                 '<div class="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">' +
                   '<div class="h-1.5 rounded-full" style="width:' + pctText + '%; background-color:' + color + '"></div>' +
                 '</div>' +
-                (subEntries ? '<div class="text-[11px] text-slate-500 pl-5 truncate">細項：' + subEntries + '</div>' : '') +
+                (subEntries ? '<div class="text-[11px] text-slate-500 pl-5 break-words">細項：' + subEntries + '</div>' : '') +
               '</div>'
             );
           }).join('');
@@ -1530,20 +1656,20 @@
         }
       }
 
-      // ==================== 信用卡帳單歸戶計算 ====================
-      function isCurrentCycle(dateStr, stmtDay) {
-        if (!dateStr) return true;
-        const day = parseInt(dateStr.split('-')[2], 10) || 1;
-        return day <= stmtDay;
+      // ==================== 信用卡帳單歸戶計算（支援本月實際結帳日覆蓋） ====================
+      function isCurrentCycleByEffectiveDate(txDateStr, effectiveStmtDateStr) {
+        if (!txDateStr || !effectiveStmtDateStr) return true;
+        return txDateStr <= effectiveStmtDateStr;
       }
 
       function getCardBillSummary(card) {
+        const eff = getEffectiveCardDates(card);
         let txCurrent = 0;
         let txNext = 0;
         (state.transactions || []).forEach(function (tx) {
           if (tx.mode === 'card' && tx.targetId === card.id) {
             const perTerm = Math.round(tx.amount / (tx.installments || 1));
-            if (isCurrentCycle(tx.date, card.statementDay)) {
+            if (isCurrentCycleByEffectiveDate(tx.date, eff.stmtDate)) {
               txCurrent += perTerm;
               if ((tx.installments || 1) > 1) txNext += perTerm;
             } else {
@@ -1553,7 +1679,9 @@
         });
         return {
           totalCurrent: (card.currentBase || 0) + txCurrent,
-          totalNext: (card.nextBase || 0) + txNext
+          totalNext: (card.nextBase || 0) + txNext,
+          effectiveStmtDate: eff.stmtDate,
+          effectiveDueDate: eff.dueDate
         };
       }
 
@@ -1790,19 +1918,61 @@
           );
         }).join('');
 
-        // 6. 信用卡列表
+        // 6. 信用卡列表（含可隨時調整的實際結帳日、扣款日、±1天微調與倒數天數）
         document.getElementById('cards-list-grid').innerHTML = state.cards.map(function (card) {
           const sum = cardSummaries[card.id];
           const accObj = state.accounts.find(function (a) { return a.id === card.accountId; });
+          const daysLeft = diffDaysFromToday(sum.effectiveDueDate);
+          const hasOverride = Boolean(card.overrideStatementDate || card.overrideDueDate);
+
+          let dueBadge = '';
+          if (daysLeft < 0) {
+            dueBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">已過扣款日</span>';
+          } else if (daysLeft === 0) {
+            dueBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">🔥 今日扣款</span>';
+          } else if (daysLeft <= 5) {
+            dueBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">⏳ 剩 ' + daysLeft + ' 天扣款</span>';
+          } else {
+            dueBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">距扣款 ' + daysLeft + ' 天</span>';
+          }
+
           return (
             '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-2xs">' +
-              '<div class="flex items-center justify-between border-b border-slate-100 pb-2">' +
+              '<div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">' +
                 '<div>' +
-                  '<h4 class="font-bold text-slate-900 text-base">' + card.name + '</h4>' +
-                  '<div class="text-[11px] text-slate-400">結帳 ' + card.statementDay + '日 / 扣款 ' + card.dueDay + '日・' + (accObj ? accObj.name : '') + '</div>' +
+                  '<div class="flex items-center gap-2 flex-wrap">' +
+                    '<h4 class="font-bold text-slate-900 text-base">' + card.name + '</h4>' +
+                    dueBadge +
+                  '</div>' +
+                  '<div class="text-[11px] text-slate-400 mt-0.5">常規每月 ' + card.statementDay + '日結帳 / ' + card.dueDay + '日扣款・' + (accObj ? accObj.name : '') + '</div>' +
                 '</div>' +
-                '<button type="button" data-del-card="' + card.id + '" class="cursor-pointer text-xs text-slate-400 hover:text-rose-600 px-2 py-1">刪除</button>' +
+                '<div class="flex items-center gap-1 shrink-0">' +
+                  '<button type="button" data-edit-card-dates="' + card.id + '" class="cursor-pointer px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">📅 修改日期</button>' +
+                  '<button type="button" data-del-card="' + card.id + '" class="cursor-pointer text-xs text-slate-400 hover:text-rose-600 px-1.5 py-1">刪除</button>' +
+                '</div>' +
               '</div>' +
+
+              '<!-- 本月實際結帳日與扣款日顯示＋快捷 ±1天微調列 -->' +
+              '<div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-2.5 space-y-2">' +
+                '<div class="flex items-center justify-between text-xs">' +
+                  '<span class="text-slate-600 font-semibold">📌 本期結帳截止：</span>' +
+                  '<div class="flex items-center gap-1">' +
+                    '<button type="button" data-quick-shift-card="' + card.id + '" data-field="stmt" data-delta="-1" class="cursor-pointer px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-bold text-slate-600 hover:bg-slate-100">-1天</button>' +
+                    '<button type="button" data-edit-card-dates="' + card.id + '" class="cursor-pointer font-extrabold text-slate-900 tabular-nums underline decoration-dotted px-1">' + sum.effectiveStmtDate + '</button>' +
+                    '<button type="button" data-quick-shift-card="' + card.id + '" data-field="stmt" data-delta="1" class="cursor-pointer px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-bold text-slate-600 hover:bg-slate-100">+1天</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="flex items-center justify-between text-xs">' +
+                  '<span class="text-slate-600 font-semibold">🏦 本期實際扣款：</span>' +
+                  '<div class="flex items-center gap-1">' +
+                    '<button type="button" data-quick-shift-card="' + card.id + '" data-field="due" data-delta="-1" class="cursor-pointer px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-bold text-slate-600 hover:bg-slate-100">-1天</button>' +
+                    '<button type="button" data-edit-card-dates="' + card.id + '" class="cursor-pointer font-extrabold text-blue-700 tabular-nums underline decoration-dotted px-1">' + sum.effectiveDueDate + '</button>' +
+                    '<button type="button" data-quick-shift-card="' + card.id + '" data-field="due" data-delta="1" class="cursor-pointer px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-bold text-slate-600 hover:bg-slate-100">+1天</button>' +
+                  '</div>' +
+                '</div>' +
+                (hasOverride ? '<div class="text-[10px] text-amber-800 text-right">已套用本月自訂日期</div>' : '') +
+              '</div>' +
+
               '<div class="grid grid-cols-2 gap-2.5">' +
                 '<div data-edit-card-cur="' + card.id + '" class="cursor-pointer bg-slate-50 hover:bg-slate-100 p-3 rounded-xl">' +
                   '<div class="text-[11px] text-slate-500">本期應繳 (點擊改)</div>' +
@@ -1852,7 +2022,7 @@
         document.getElementById('retire-total-fv').textContent = fmtMoney(totalFv);
         document.getElementById('retire-goal-diff').textContent = (goalDiff >= 0 ? '+' : '') + fmtMoney(goalDiff);
 
-        // 8. 全部流水明細（含搜尋細項、分類、備註）
+        // 8. 全部流水明細
         const filterMode = document.getElementById('filter-history-mode').value;
         const searchKey = (document.getElementById('input-history-search').value || '').trim().toLowerCase();
         const filteredTx = (state.transactions || []).filter(function (t) {
@@ -1905,15 +2075,23 @@
         renderGoalSection();
       }
 
-      // ==================== iPhone 捷徑背景直連記帳處理 (?shortcut=1) ====================
-      function processShortcutUrlParams() {
+      // ==================== iPhone 捷徑背景直連記帳與 ?quick=1 處理 ====================
+      function processUrlParams() {
         const params = new URLSearchParams(window.location.search);
+
+        if (params.get('quick') === '1') {
+          setTimeout(function () {
+            const amtEl = document.getElementById('input-quick-amount');
+            if (amtEl) amtEl.focus();
+          }, 120);
+        }
+
         if (params.get('shortcut') !== '1') return;
 
         const method = (params.get('method') || '現金').trim();
         const amount = parseFloat(params.get('amount') || '0');
         const catRaw = (params.get('cat') || '其他').trim();
-        const subRaw = (params.get('subcat') || '').trim();
+        const subRaw = (params.get('sub') || params.get('subcat') || '').trim();
         const noteRaw = (params.get('note') || '').trim();
 
         if (!amount || amount <= 0) return;
@@ -1965,10 +2143,17 @@
         if (window.history && window.history.replaceState) {
           window.history.replaceState({}, document.title, window.location.pathname);
         }
+
+        const scBanner = document.getElementById('shortcut-banner');
+        const scDetail = document.getElementById('shortcut-banner-detail');
+        if (scBanner && scDetail) {
+          scDetail.textContent = method + ' ・ ' + finalCat + (subRaw ? ' (' + subRaw + ')' : '') + ' ・ ' + fmtMoney(amount);
+          scBanner.classList.remove('hidden');
+        }
         showToast('⚡ 捷徑已記帳：' + method + ' ' + fmtMoney(amount));
       }
 
-      // ==================== 安全動態載入 Firebase SDK ====================
+      // ==================== Firebase v10 動態載入與雲端同步 ====================
       function parseFirebaseConfig(raw) {
         let text = raw.trim();
         const braceStart = text.indexOf('{');
@@ -2032,14 +2217,16 @@
         document.getElementById('input-quick-date').value = getTodayStr();
         document.getElementById('input-report-month').value = selectedReportMonth;
 
-        // 頂部「設定」按鈕
+        document.getElementById('btn-close-shortcut-banner').addEventListener('click', function () {
+          document.getElementById('shortcut-banner').classList.add('hidden');
+        });
+
         document.getElementById('btn-open-settings').addEventListener('click', function () {
           document.getElementById('textarea-fb-config').value = localStorage.getItem(FB_CFG_KEY) || '';
           document.getElementById('input-fb-vault-id').value = localStorage.getItem(FB_VAULT_KEY) || 'chienyu_finance_vault';
           openModal('modal-settings');
         });
 
-        // 開啟「消費主類別與細項管理」視窗
         function openCategoryManager() {
           renderCategoryManagerModal();
           openModal('modal-categories');
@@ -2051,7 +2238,6 @@
           openCategoryManager();
         });
 
-        // 新增主類別表單
         document.getElementById('form-add-main-cat').addEventListener('submit', function (e) {
           e.preventDefault();
           const icon = (document.getElementById('input-new-cat-icon').value || '📌').trim();
@@ -2071,23 +2257,55 @@
           showToast('已新增主類別「' + name + '」');
         });
 
-        // 切換主類別時刷新下方常用細項標籤
         document.getElementById('select-quick-category').addEventListener('change', function () {
           renderSubItemChips();
         });
 
-        // 首頁單列卡片快速跳轉
+        // 信用卡結帳日與扣款日編輯表單送出
+        document.getElementById('form-edit-card-dates').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const cardId = document.getElementById('edit-dates-card-id').value;
+          const card = state.cards.find(function (c) { return c.id === cardId; });
+          if (!card) return;
+
+          card.overrideStatementDate = document.getElementById('input-override-stmt').value;
+          card.overrideDueDate = document.getElementById('input-override-due').value;
+          card.statementDay = parseInt(document.getElementById('input-default-stmt-day').value, 10) || card.statementDay;
+          card.dueDay = parseInt(document.getElementById('input-default-due-day').value, 10) || card.dueDay;
+          card.accountId = document.getElementById('select-edit-card-acc').value || card.accountId;
+
+          closeModal('modal-edit-card-dates');
+          persistState();
+          renderAll();
+          showToast('已更新「' + card.name + '」結帳日與扣款日');
+        });
+
+        // 依固定預設日重算本月日期按鈕
+        document.getElementById('btn-reset-override-dates').addEventListener('click', function () {
+          const defStmt = parseInt(document.getElementById('input-default-stmt-day').value, 10) || 15;
+          const defDue = parseInt(document.getElementById('input-default-due-day').value, 10) || 3;
+          const tempDates = getEffectiveCardDates({
+            statementDay: defStmt,
+            dueDay: defDue,
+            overrideStatementDate: '',
+            overrideDueDate: ''
+          });
+          document.getElementById('input-override-stmt').value = tempDates.stmtDate;
+          document.getElementById('input-override-due').value = tempDates.dueDate;
+          showToast('已依常規基準日重算日期');
+        });
+
+        // 首頁快捷跳轉
         document.getElementById('home-row-monthly').addEventListener('click', function () { switchTab('monthly'); });
         document.getElementById('home-row-goal').addEventListener('click', function () { switchTab('goal'); });
+        document.getElementById('card-kpi-bills').addEventListener('click', function () { switchTab('bills'); });
 
-        // 頂部與底部導覽列切換
         document.querySelectorAll('[data-nav]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             switchTab(btn.getAttribute('data-nav'));
           });
         });
 
-        // 關閉所有彈窗
         document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             closeModal(btn.getAttribute('data-close-modal'));
@@ -2099,7 +2317,6 @@
           });
         });
 
-        // KPI 點擊編輯
         document.getElementById('card-kpi-salary').addEventListener('click', function () {
           openNumberEditor('修改本月實領薪資', '請輸入每月實領薪資：', state.salary, function (val) { state.salary = val; });
         });
@@ -2117,7 +2334,7 @@
           closeModal('modal-edit-number');
         });
 
-        // 現金儲蓄專戶新增／編輯表單
+        // 銀行與專戶儲蓄新增／編輯表單
         document.getElementById('btn-open-add-savings').addEventListener('click', function () {
           document.getElementById('savings-modal-title').textContent = '🏦 新增現金儲蓄專戶';
           document.getElementById('edit-savings-id').value = '';
@@ -2179,7 +2396,6 @@
 
           if (!amount || amount <= 0) return;
 
-          // 若勾選「存為常用細項」，自動加入該主類別的 subItems
           if (subItem && mode !== 'income' && mode !== 'atm_withdraw' && document.getElementById('chk-save-subitem').checked) {
             const catObj = (state.categories || []).find(function (c) { return getCategoryLabel(c) === category; });
             if (catObj) {
@@ -2241,7 +2457,7 @@
           renderAll();
         });
 
-        // 月收支報表切換按鈕
+        // 月收支報表切換
         document.getElementById('btn-month-prev').addEventListener('click', function () {
           selectedReportMonth = shiftMonth(selectedReportMonth, -1);
           renderMonthlyReport();
@@ -2259,6 +2475,61 @@
 
         // 動態元素事件委託
         document.addEventListener('click', function (e) {
+          // 打開信用卡結帳日/扣款日編輯彈窗
+          const openCardDatesBtn = e.target.closest('[data-edit-card-dates]');
+          if (openCardDatesBtn) {
+            const cardId = openCardDatesBtn.getAttribute('data-edit-card-dates');
+            const card = state.cards.find(function (c) { return c.id === cardId; });
+            if (card) {
+              const eff = getEffectiveCardDates(card);
+              document.getElementById('edit-card-dates-title').textContent = '📅 修改「' + card.name + '」結帳日與扣款日';
+              document.getElementById('edit-dates-card-id').value = card.id;
+              document.getElementById('input-override-stmt').value = eff.stmtDate;
+              document.getElementById('input-override-due').value = eff.dueDate;
+              document.getElementById('input-default-stmt-day').value = card.statementDay;
+              document.getElementById('input-default-due-day').value = card.dueDay;
+              document.getElementById('select-edit-card-acc').innerHTML = state.accounts.map(function (a) {
+                return '<option value="' + a.id + '" ' + (a.id === card.accountId ? 'selected' : '') + '>' + a.name + '</option>';
+              }).join('');
+              openModal('modal-edit-card-dates');
+            }
+            return;
+          }
+
+          // 彈窗內日期 ±1 天按鈕
+          const shiftDateBtn = e.target.closest('[data-shift-date]');
+          if (shiftDateBtn) {
+            const targetInput = document.getElementById(shiftDateBtn.getAttribute('data-shift-date'));
+            const delta = parseInt(shiftDateBtn.getAttribute('data-delta'), 10) || 0;
+            if (targetInput && targetInput.value) {
+              targetInput.value = addDaysToDateStr(targetInput.value, delta);
+            }
+            return;
+          }
+
+          // 卡片上直接點 -1天 / +1天 快捷微調
+          const quickShiftCard = e.target.closest('[data-quick-shift-card]');
+          if (quickShiftCard) {
+            const cardId = quickShiftCard.getAttribute('data-quick-shift-card');
+            const field = quickShiftCard.getAttribute('data-field');
+            const delta = parseInt(quickShiftCard.getAttribute('data-delta'), 10) || 0;
+            const card = state.cards.find(function (c) { return c.id === cardId; });
+            if (card) {
+              const eff = getEffectiveCardDates(card);
+              if (field === 'stmt') {
+                card.overrideStatementDate = addDaysToDateStr(eff.stmtDate, delta);
+                if (!card.overrideDueDate) card.overrideDueDate = eff.dueDate;
+              } else {
+                card.overrideDueDate = addDaysToDateStr(eff.dueDate, delta);
+                if (!card.overrideStatementDate) card.overrideStatementDate = eff.stmtDate;
+              }
+              persistState();
+              renderAll();
+              showToast('已調整「' + card.name + '」' + (field === 'stmt' ? '結帳日' : '扣款日'));
+            }
+            return;
+          }
+
           // 點選常用細項快速填入輸入框
           const pickSub = e.target.closest('[data-pick-sub]');
           if (pickSub) {
@@ -2424,7 +2695,7 @@
             return;
           }
 
-          // 信用卡操作
+          // 信用卡刪除與金額修改
           const delCard = e.target.closest('[data-del-card]');
           if (delCard) {
             const id = delCard.getAttribute('data-del-card');
@@ -2534,7 +2805,17 @@
           const dueDay = parseInt(document.getElementById('new-card-due').value, 10) || 3;
           const accountId = document.getElementById('new-card-acc').value;
           if (!name) return;
-          state.cards.push({ id: 'card_' + Date.now(), name: name, statementDay: statementDay, dueDay: dueDay, accountId: accountId, currentBase: 0, nextBase: 0 });
+          state.cards.push({
+            id: 'card_' + Date.now(),
+            name: name,
+            statementDay: statementDay,
+            dueDay: dueDay,
+            overrideStatementDate: '',
+            overrideDueDate: '',
+            accountId: accountId,
+            currentBase: 0,
+            nextBase: 0
+          });
           e.target.reset();
           closeModal('modal-add-card');
           persistState();
@@ -2687,7 +2968,7 @@
       }
 
       bindEvents();
-      processShortcutUrlParams();
+      processUrlParams();
       setFlowMode('card');
       renderAll();
 
