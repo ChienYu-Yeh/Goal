@@ -149,7 +149,7 @@
         </div>
       </div>
 
-      <!-- 2. 單列股票達成度 -->
+      <!-- 2. 單列股票達成度 + 進行中分期剩餘未繳提示 -->
       <div id="home-row-goal" role="button" tabindex="0" class="cursor-pointer bg-slate-900 hover:bg-slate-800 text-white rounded-2xl p-3.5 sm:px-5 sm:py-3.5 shadow-xs transition space-y-2">
         <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -200,10 +200,10 @@
         <div id="card-kpi-bills" role="button" tabindex="0" class="cursor-pointer bg-white hover:bg-slate-50 active:bg-slate-100 p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs transition">
           <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
             <span>本期卡費總額</span>
-            <span class="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded text-[10px] font-semibold">可調結帳日 ›</span>
+            <span class="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded text-[10px] font-semibold">分期總覽 ›</span>
           </div>
           <div id="kpi-bill-val" class="text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums">$0</div>
-          <div id="kpi-next-bill-val" class="text-[11px] text-slate-500 mt-1 tabular-nums truncate">下期未出帳：$0</div>
+          <div id="kpi-next-bill-val" class="text-[11px] text-slate-500 mt-1 tabular-nums truncate">分期剩餘未繳：$0</div>
         </div>
       </div>
 
@@ -225,7 +225,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
               <button type="button" data-mode="card" class="flow-btn cursor-pointer p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-left transition">
                 <div class="text-xs font-bold text-slate-900">💳 刷卡消費</div>
-                <div class="text-[10px] text-slate-500 mt-0.5">依實際結帳日歸戶</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">支援多期與已繳期數</div>
               </button>
               <button type="button" data-mode="cash" class="flow-btn cursor-pointer p-2.5 rounded-xl border border-slate-200 bg-white text-left transition">
                 <div class="text-xs font-bold text-slate-900">💵 現金支出</div>
@@ -247,21 +247,48 @@
             <input type="hidden" id="input-flow-mode" value="card" />
           </div>
 
-          <!-- 動態扣款對象選單 -->
+          <!-- 動態扣款對象與分期期數選單 -->
           <div id="target-selector-panel" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
-            <div id="wrap-card-select" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">選擇刷卡信用卡</label>
-                <select id="select-quick-card" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800"></select>
+            <div id="wrap-card-select" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">選擇刷卡信用卡</label>
+                  <select id="select-quick-card" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">分期期數</label>
+                  <select id="select-quick-installments" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800">
+                    <option value="1">一次付清 (1 期)</option>
+                    <option value="3">分 3 期</option>
+                    <option value="6">分 6 期</option>
+                    <option value="12">分 12 期</option>
+                    <option value="18">分 18 期</option>
+                    <option value="24">分 24 期</option>
+                    <option value="36">分 36 期</option>
+                    <option value="custom">✏️ 自訂期數...</option>
+                  </select>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">分期期數</label>
-                <select id="select-quick-installments" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800">
-                  <option value="1">一次付清 (1 期)</option>
-                  <option value="3">分 3 期 (每月自動拆帳)</option>
-                  <option value="6">分 6 期 (每月自動拆帳)</option>
-                  <option value="12">分 12 期 (每月自動拆帳)</option>
-                </select>
+
+              <!-- 當選擇分期 (>1 期或自訂) 時展開：自訂總期數 ＋ 已繳第幾期 -->
+              <div id="wrap-installment-details" class="hidden bg-blue-50/80 border border-blue-200 rounded-xl p-3 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div id="wrap-custom-inst-total" class="hidden">
+                    <label for="input-custom-installments" class="block text-xs font-bold text-blue-900 mb-1">輸入總期數（例：24、36、48）</label>
+                    <input type="number" id="input-custom-installments" min="2" max="120" value="24"
+                      class="w-full px-3 py-2 rounded-xl border border-blue-300 bg-white text-sm font-extrabold text-slate-900 tabular-nums" />
+                  </div>
+                  <div class="sm:col-span-2" id="wrap-paid-inst-col">
+                    <label for="input-quick-paid-installments" class="block text-xs font-bold text-blue-900 mb-1">
+                      目前已繳第幾期？（新分期填 <span class="underline">0</span>；補登舊分期可填已繳期數，如 <span class="underline">4</span>）
+                    </label>
+                    <div class="flex items-center gap-2">
+                      <input type="number" id="input-quick-paid-installments" min="0" max="120" value="0"
+                        class="w-28 px-3 py-2 rounded-xl border border-blue-300 bg-white text-sm font-extrabold text-slate-900 tabular-nums" />
+                      <span id="installment-preview-text" class="text-xs font-semibold text-blue-800"></span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -274,8 +301,8 @@
           <!-- 金額與交易日期 -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">金額 (NT$)</label>
-              <input type="number" id="input-quick-amount" required min="1" step="1" placeholder="請輸入金額"
+              <label id="label-quick-amount" class="block text-xs font-bold text-slate-600 mb-1">消費總金額 (NT$)</label>
+              <input type="number" id="input-quick-amount" required min="1" step="1" placeholder="請輸入總金額"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-lg font-extrabold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
@@ -315,13 +342,13 @@
             <!-- 備註說明 -->
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">補充備註（選填）</label>
-              <input type="text" id="input-quick-note" placeholder="例：全聯採買、公司聚餐、蝦皮購物"
+              <input type="text" id="input-quick-note" placeholder="例：全聯採買、手機分期、蝦皮購物"
                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-800 bg-white" />
             </div>
           </div>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-            <span id="quick-mode-hint" class="text-xs text-slate-500">💡 刷卡消費將依卡片設定之「實際結帳日」自動歸入「本期帳單」或「下期未出帳」</span>
+            <span id="quick-mode-hint" class="text-xs text-slate-500">💡 分期消費可至「💳 卡費撥補」分頁檢視總覽、修改期數或更新已繳第幾期</span>
             <button type="submit" class="w-full sm:w-auto cursor-pointer bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-6 py-2.5 rounded-xl shadow-xs transition">
               ✓ 儲存並更新試算
             </button>
@@ -364,8 +391,60 @@
 
     </section>
 
-    <!-- ==================== 分頁 2：💳 卡費撥補（可調整固定與本月實際結帳/扣款日） ==================== -->
+    <!-- ==================== 分頁 2：💳 卡費撥補 ＋ 📋 全部分期項目進度總覽 ==================== -->
     <section id="tab-bills" class="tab-panel hidden space-y-6">
+
+      <!-- 區塊 A：📋 全部分期項目進度總覽（可檢視已繳/剩餘、修改總期數與已繳第幾期） -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3.5">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-bold text-slate-900 text-base sm:text-lg">📋 分期付款進度總覽（已繳／剩餘未繳追蹤）</h2>
+              <span id="inst-active-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0 筆進行中</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">檢視所有分期項目的已繳期數、已繳金額與剩餘未繳總額；可隨時編輯期數（支援 24/36 或自訂）與手動調整已繳第幾期</p>
+          </div>
+          <button type="button" id="btn-quick-add-installment" class="self-start sm:self-auto cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-2xs">
+            ＋ 補登一筆分期
+          </button>
+        </div>
+
+        <!-- 分期 4 格總覽統計 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+            <div class="text-[11px] font-bold text-indigo-900">剩餘未繳分期總額</div>
+            <div id="inst-kpi-remaining" class="text-lg sm:text-xl font-extrabold text-indigo-700 tabular-nums mt-0.5">$0</div>
+            <div class="text-[10px] text-indigo-600/80 mt-0.5">尚未繳清的總負債</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <div class="text-[11px] font-bold text-emerald-900">已繳分期累積金額</div>
+            <div id="inst-kpi-paid" class="text-lg sm:text-xl font-extrabold text-emerald-700 tabular-nums mt-0.5">$0</div>
+            <div class="text-[10px] text-emerald-600/80 mt-0.5">已累積償還本金</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-semibold text-slate-600">每月固定分期負擔</div>
+            <div id="inst-kpi-monthly" class="text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">$0</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">進行中項目每期加總</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-semibold text-slate-600">進行中 / 已結清筆數</div>
+            <div id="inst-kpi-counts" class="text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">0 / 0 筆</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">點卡片可修改期數</div>
+          </div>
+        </div>
+
+        <!-- 分期狀態篩選列 -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-inst-filter="ACTIVE" class="inst-filter-btn cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">進行中</button>
+          <button type="button" data-inst-filter="ALL" class="inst-filter-btn cursor-pointer px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">全部項目</button>
+          <button type="button" data-inst-filter="DONE" class="inst-filter-btn cursor-pointer px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">已結清</button>
+        </div>
+
+        <!-- 分期項目卡片網格 -->
+        <div id="installments-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- 區塊 B：扣款帳戶餘額與發薪日撥補試算 -->
       <div class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -379,11 +458,12 @@
         <div id="accounts-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
+      <!-- 區塊 C：信用卡帳單與結帳日／扣款日管理 -->
       <div class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-slate-900 text-base sm:text-lg">💳 信用卡帳單與結帳日／扣款日管理</h2>
-            <p class="text-xs text-slate-500">每個月遇假日或大小月天數不同時，可直接點「📅 修改結帳/扣款日」或按 -1天 / +1天 微調，帳單歸戶與扣款倒數會即時重算</p>
+            <p class="text-xs text-slate-500">每個月遇假日或大小月天數不同時，可直接點「📅 修改日期」或按 -1天 / +1天 微調</p>
           </div>
           <button type="button" id="btn-open-add-card" class="self-start sm:self-auto cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">
             ＋ 新增信用卡
@@ -648,7 +728,7 @@
     </button>
     <button type="button" data-nav="bills" class="bottom-nav-btn cursor-pointer flex flex-col items-center justify-center h-full text-slate-500 font-medium">
       <span class="text-base leading-none">💳</span>
-      <span class="text-[10px] mt-1">卡費</span>
+      <span class="text-[10px] mt-1">卡費/分期</span>
     </button>
     <button type="button" data-nav="monthly" class="bottom-nav-btn cursor-pointer flex flex-col items-center justify-center h-full text-slate-500 font-medium">
       <span class="text-base leading-none">📊</span>
@@ -771,7 +851,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 3：📅 編輯信用卡結帳日與扣款日（含固定預設＋本月實際覆蓋） ==================== -->
+  <!-- ==================== 彈窗 3：📅 編輯信用卡結帳日與扣款日 ==================== -->
   <div id="modal-edit-card-dates" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
       <div class="bg-blue-700 text-white px-5 py-4 flex items-center justify-between shrink-0">
@@ -782,7 +862,6 @@
       <form id="form-edit-card-dates" class="p-5 space-y-4 overflow-y-auto">
         <input type="hidden" id="edit-dates-card-id" value="" />
 
-        <!-- 區塊 A：本月實際結帳日與扣款日（隨每月假日/大小月彈性調整） -->
         <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="font-bold text-amber-950 text-xs sm:text-sm">📌 本月實際結帳／扣款日（可隨時調整）</h4>
@@ -813,7 +892,6 @@
           </div>
         </div>
 
-        <!-- 區塊 B：固定預設循環日與扣款帳戶 -->
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
           <h4 class="font-bold text-slate-800 text-xs sm:text-sm">⚙️ 卡片常規預設（每月基準日與扣款帳戶）</h4>
           <div class="grid grid-cols-2 gap-3">
@@ -839,7 +917,72 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 4：新增 / 編輯現金儲蓄專戶 ==================== -->
+  <!-- ==================== 彈窗 4：✏️ 編輯分期項目（修改期數 24/36 或自訂 ＋ 已繳第幾期） ==================== -->
+  <div id="modal-edit-installment" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-indigo-700 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base">✏️ 編輯分期期數與已繳進度</h3>
+        <button type="button" data-close-modal="modal-edit-installment" class="cursor-pointer px-2.5 py-1 rounded-lg bg-white/10 text-white text-sm font-bold">✕</button>
+      </div>
+
+      <form id="form-edit-installment" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="edit-inst-tx-id" value="" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">分期項目名稱 / 備註</label>
+          <input type="text" id="edit-inst-note" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">刷卡信用卡</label>
+            <select id="edit-inst-card" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">分期總金額 (NT$)</label>
+            <input type="number" id="edit-inst-amount" required min="1" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold text-slate-900 tabular-nums" />
+          </div>
+        </div>
+
+        <!-- 總期數快速選擇＋自由輸入 -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="edit-inst-total" class="text-xs font-bold text-slate-700">分期總期數（可點選或輸入任意期數）</label>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-preset-inst="3" class="inst-preset-chip cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 text-xs font-bold">3期</button>
+            <button type="button" data-preset-inst="6" class="inst-preset-chip cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 text-xs font-bold">6期</button>
+            <button type="button" data-preset-inst="12" class="inst-preset-chip cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 text-xs font-bold">12期</button>
+            <button type="button" data-preset-inst="18" class="inst-preset-chip cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 text-xs font-bold">18期</button>
+            <button type="button" data-preset-inst="24" class="inst-preset-chip cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 text-xs font-bold">24期</button>
+            <button type="button" data-preset-inst="36" class="inst-preset-chip cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 text-xs font-bold">36期</button>
+          </div>
+          <input type="number" id="edit-inst-total" required min="1" max="120"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-base font-extrabold text-slate-900 tabular-nums" />
+        </div>
+
+        <!-- 目前已繳第幾期 -->
+        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="edit-inst-paid" class="text-xs font-bold text-indigo-950">目前已繳第幾期？（0 表示尚未繳第一期）</label>
+            <div class="flex items-center gap-1">
+              <button type="button" id="btn-edit-inst-paid-minus" class="cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-indigo-300 text-xs font-bold text-indigo-700">-1</button>
+              <button type="button" id="btn-edit-inst-paid-plus" class="cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-600 text-xs font-bold text-white">+1</button>
+            </div>
+          </div>
+          <input type="number" id="edit-inst-paid" required min="0" max="120"
+            class="w-full px-3.5 py-2 rounded-xl border border-indigo-300 bg-white text-base font-extrabold text-indigo-900 tabular-nums" />
+          <div id="edit-inst-calc-summary" class="text-xs font-semibold text-indigo-900 bg-white/80 p-2.5 rounded-lg border border-indigo-100"></div>
+        </div>
+
+        <button type="submit" class="w-full cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl shadow-xs">
+          ✓ 儲存分期設定並更新試算
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 5：新增 / 編輯現金儲蓄專戶 ==================== -->
   <div id="modal-savings-vault" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-emerald-700 text-white px-5 py-4 flex items-center justify-between">
@@ -886,7 +1029,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 5：新增扣款帳戶 ==================== -->
+  <!-- ==================== 彈窗 6：新增扣款帳戶 ==================== -->
   <div id="modal-add-account" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
@@ -907,7 +1050,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 6：新增信用卡 ==================== -->
+  <!-- ==================== 彈窗 7：新增信用卡 ==================== -->
   <div id="modal-add-card" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-blue-700 text-white px-5 py-4 flex items-center justify-between">
@@ -938,7 +1081,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 7：新增 ETF 庫存 ==================== -->
+  <!-- ==================== 彈窗 8：新增 ETF 庫存 ==================== -->
   <div id="modal-add-etf" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-emerald-800 text-white px-5 py-4 flex items-center justify-between">
@@ -971,7 +1114,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 8：通用修改金額視窗 ==================== -->
+  <!-- ==================== 彈窗 9：通用修改金額視窗 ==================== -->
   <div id="modal-edit-number" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -991,7 +1134,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'chienyu_finance_state_v8';
+      const STORAGE_KEY = 'chienyu_finance_state_v9';
       const FB_CFG_KEY = 'chienyu_fb_cfg_v8';
       const FB_VAULT_KEY = 'chienyu_fb_vault_v8';
 
@@ -1060,7 +1203,6 @@
         return year + '-' + String(month1to12).padStart(2, '0') + '-' + String(clamped).padStart(2, '0');
       }
 
-      // 取得某張信用卡目前的「實際結帳截止日」與「實際扣款日」（優先使用本月自訂日期，若無則依固定日推算）
       function getEffectiveCardDates(card) {
         const now = new Date();
         const curY = now.getFullYear();
@@ -1136,17 +1278,17 @@
           { id: 'etf_2', symbol: '00922', name: '國泰台灣領袖50', shares: 5000, avgCost: 19.2, currentPrice: 21.6 }
         ];
         base.transactions = [
-          { id: 'tx_demo_1', date: ym + '-05', mode: 'income', targetId: 'acc_taishin', amount: 37000, installments: 1, category: '💼 薪資實領', subItem: '月薪', note: '本月薪資入帳' },
-          { id: 'tx_demo_2', date: ym + '-08', mode: 'card', targetId: 'card_cathay', amount: 3200, installments: 1, category: '🧸 育', subItem: '奶粉尿布', note: '大樹藥局採買' },
-          { id: 'tx_demo_3', date: ym + '-10', mode: 'card', targetId: 'card_ctbc', amount: 1850, installments: 1, category: '🍱 飲食', subItem: '超市食材', note: '全聯採買' },
-          { id: 'tx_demo_4', date: today, mode: 'cash', targetId: 'cash', amount: 650, installments: 1, category: '🐾 寵物', subItem: '飼料主食', note: '毛孩飼料' }
+          { id: 'tx_demo_1', date: ym + '-05', mode: 'income', targetId: 'acc_taishin', amount: 37000, installments: 1, paidInstallments: 0, category: '💼 薪資實領', subItem: '月薪', note: '本月薪資入帳' },
+          { id: 'tx_demo_2', date: ym + '-08', mode: 'card', targetId: 'card_cathay', amount: 24000, installments: 24, paidInstallments: 4, category: '🏠 住', subItem: '家電家具', note: '洗脫烘洗衣機 24期' },
+          { id: 'tx_demo_3', date: ym + '-10', mode: 'card', targetId: 'card_ctbc', amount: 1850, installments: 1, paidInstallments: 0, category: '🍱 飲食', subItem: '超市食材', note: '全聯採買' },
+          { id: 'tx_demo_4', date: today, mode: 'cash', targetId: 'cash', amount: 650, installments: 1, paidInstallments: 0, category: '🐾 寵物', subItem: '飼料主食', note: '毛孩飼料' }
         ];
         return base;
       }
 
       let state = (function () {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('chienyu_finance_state_v7');
+          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('chienyu_finance_state_v8') || localStorage.getItem('chienyu_finance_state_v7');
           if (saved) {
             const parsed = JSON.parse(saved);
             const merged = Object.assign(getEmptyStructure(), parsed);
@@ -1163,6 +1305,7 @@
 
       let activeTab = 'home';
       let selectedReportMonth = getCurrentMonthStr();
+      let installmentFilter = 'ACTIVE';
       let goalSelectedYear = 1;
       let goalSimulatedValue = null;
       let editNumberHandler = null;
@@ -1277,6 +1420,179 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      // ==================== 分期計算輔助函式 ====================
+      function getInstallmentMeta(tx) {
+        const totalTerms = Math.max(1, parseInt(tx.installments, 10) || 1);
+        const totalAmt = Number(tx.amount) || 0;
+        const paidTerms = Math.min(totalTerms, Math.max(0, parseInt(tx.paidInstallments, 10) || 0));
+        const remTerms = Math.max(0, totalTerms - paidTerms);
+        const perTerm = Math.round(totalAmt / totalTerms);
+        const paidAmt = paidTerms >= totalTerms ? totalAmt : perTerm * paidTerms;
+        const remAmt = Math.max(0, totalAmt - paidAmt);
+        const pct = totalTerms > 0 ? Math.min(100, Math.round((paidTerms / totalTerms) * 100)) : 100;
+        return {
+          totalTerms: totalTerms,
+          paidTerms: paidTerms,
+          remTerms: remTerms,
+          perTerm: perTerm,
+          paidAmt: paidAmt,
+          remAmt: remAmt,
+          pct: pct,
+          isDone: remTerms === 0
+        };
+      }
+
+      function updateQuickInstallmentPreview() {
+        const selVal = document.getElementById('select-quick-installments').value;
+        const detailWrap = document.getElementById('wrap-installment-details');
+        const customWrap = document.getElementById('wrap-custom-inst-total');
+        const paidCol = document.getElementById('wrap-paid-inst-col');
+        const previewEl = document.getElementById('installment-preview-text');
+
+        if (selVal === '1') {
+          detailWrap.classList.add('hidden');
+          return;
+        }
+
+        detailWrap.classList.remove('hidden');
+        let totalTerms = 1;
+        if (selVal === 'custom') {
+          customWrap.classList.remove('hidden');
+          paidCol.className = '';
+          totalTerms = Math.max(2, parseInt(document.getElementById('input-custom-installments').value, 10) || 24);
+        } else {
+          customWrap.classList.add('hidden');
+          paidCol.className = 'sm:col-span-2';
+          totalTerms = parseInt(selVal, 10) || 3;
+        }
+
+        const paidInput = document.getElementById('input-quick-paid-installments');
+        let paidTerms = Math.max(0, parseInt(paidInput.value, 10) || 0);
+        if (paidTerms > totalTerms) {
+          paidTerms = totalTerms;
+          paidInput.value = totalTerms;
+        }
+        const remTerms = totalTerms - paidTerms;
+        const amt = parseFloat(document.getElementById('input-quick-amount').value) || 0;
+        const perTerm = amt > 0 ? Math.round(amt / totalTerms) : 0;
+
+        previewEl.textContent =
+          '共 ' + totalTerms + ' 期，剩餘 ' + remTerms + ' 期' +
+          (perTerm > 0 ? '（每期約 ' + fmtMoney(perTerm) + '，剩餘未繳 ' + fmtMoney(perTerm * remTerms) + '）' : '');
+      }
+
+      function renderInstallmentsOverview() {
+        const allInst = (state.transactions || []).filter(function (tx) {
+          return tx.mode === 'card' && (parseInt(tx.installments, 10) || 1) > 1;
+        });
+
+        let activeCount = 0;
+        let doneCount = 0;
+        let totalRemAmt = 0;
+        let totalPaidAmt = 0;
+        let monthlyBurden = 0;
+
+        allInst.forEach(function (tx) {
+          const m = getInstallmentMeta(tx);
+          totalRemAmt += m.remAmt;
+          totalPaidAmt += m.paidAmt;
+          if (m.isDone) {
+            doneCount += 1;
+          } else {
+            activeCount += 1;
+            monthlyBurden += m.perTerm;
+          }
+        });
+
+        document.getElementById('inst-active-badge').textContent = activeCount + ' 筆進行中';
+        document.getElementById('inst-kpi-remaining').textContent = fmtMoney(totalRemAmt);
+        document.getElementById('inst-kpi-paid').textContent = fmtMoney(totalPaidAmt);
+        document.getElementById('inst-kpi-monthly').textContent = fmtMoney(monthlyBurden);
+        document.getElementById('inst-kpi-counts').textContent = activeCount + ' / ' + doneCount + ' 筆';
+
+        document.querySelectorAll('.inst-filter-btn').forEach(function (btn) {
+          const act = btn.getAttribute('data-inst-filter') === installmentFilter;
+          btn.className = act
+            ? 'inst-filter-btn cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white'
+            : 'inst-filter-btn cursor-pointer px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+        });
+
+        const visibleInst = allInst.filter(function (tx) {
+          const m = getInstallmentMeta(tx);
+          if (installmentFilter === 'ACTIVE') return !m.isDone;
+          if (installmentFilter === 'DONE') return m.isDone;
+          return true;
+        });
+
+        const grid = document.getElementById('installments-list-grid');
+        if (visibleInst.length === 0) {
+          grid.innerHTML = '<div class="col-span-full py-7 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">目前此篩選條件下尚無分期項目，可至首頁刷卡選擇分期或點右上方「＋ 補登一筆分期」</div>';
+          return;
+        }
+
+        grid.innerHTML = visibleInst.map(function (tx) {
+          const m = getInstallmentMeta(tx);
+          const card = state.cards.find(function (c) { return c.id === tx.targetId; });
+          const cardName = card ? card.name : '信用卡';
+          const title = tx.note || tx.subItem || tx.category;
+
+          return (
+            '<div class="rounded-2xl border ' + (m.isDone ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-slate-50/60') + ' p-4 space-y-3">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="flex items-center gap-1.5 flex-wrap">' +
+                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">' + cardName + '</span>' +
+                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-200">' + tx.category + '</span>' +
+                    (m.isDone ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">✅ 已結清</span>' : '') +
+                  '</div>' +
+                  '<h4 class="font-extrabold text-slate-900 text-sm sm:text-base mt-1.5 truncate">' + title + '</h4>' +
+                  '<div class="text-[11px] text-slate-400 mt-0.5">消費日期：' + tx.date + ' ・ 總額 ' + fmtMoney(tx.amount) + '</div>' +
+                '</div>' +
+                '<button type="button" data-edit-inst="' + tx.id + '" class="shrink-0 cursor-pointer px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-300 hover:border-indigo-300 text-indigo-700 text-xs font-bold">' +
+                  '✏️ 編輯期數/已繳' +
+                '</button>' +
+              '</div>' +
+
+              '<!-- 進度條與期數說明 -->' +
+              '<div class="space-y-1.5">' +
+                '<div class="flex items-center justify-between text-xs font-bold">' +
+                  '<span class="text-slate-700">已繳 <span class="text-indigo-700">' + m.paidTerms + '</span> / 共 <span class="text-slate-900">' + m.totalTerms + '</span> 期（剩餘 <span class="text-rose-600">' + m.remTerms + '</span> 期）</span>' +
+                  '<span class="text-slate-500 tabular-nums">' + m.pct + '%</span>' +
+                '</div>' +
+                '<div class="w-full bg-slate-200/80 h-2.5 rounded-full overflow-hidden">' +
+                  '<div class="h-2.5 rounded-full transition-all duration-300 ' + (m.isDone ? 'bg-emerald-500' : 'bg-indigo-600') + '" style="width:' + m.pct + '%"></div>' +
+                '</div>' +
+              '</div>' +
+
+              '<!-- 已繳金額 / 剩餘未繳金額 / 每期金額 -->' +
+              '<div class="grid grid-cols-3 gap-2 bg-white p-2.5 rounded-xl border border-slate-200/80 text-center tabular-nums">' +
+                '<div>' +
+                  '<div class="text-[10px] text-slate-400">每期應繳</div>' +
+                  '<div class="text-xs sm:text-sm font-extrabold text-slate-800">' + fmtMoney(m.perTerm) + '</div>' +
+                '</div>' +
+                '<div class="border-x border-slate-100">' +
+                  '<div class="text-[10px] text-emerald-600 font-semibold">已繳金額</div>' +
+                  '<div class="text-xs sm:text-sm font-extrabold text-emerald-700">' + fmtMoney(m.paidAmt) + '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="text-[10px] text-rose-600 font-semibold">剩餘未繳</div>' +
+                  '<div class="text-xs sm:text-sm font-extrabold text-rose-600">' + fmtMoney(m.remAmt) + '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<!-- 快捷按鈕：+1 期已繳 -->' +
+              (!m.isDone
+                ? '<div class="flex justify-end">' +
+                    '<button type="button" data-adv-inst-paid="' + tx.id + '" class="cursor-pointer px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs">' +
+                      '✓ 標記 +1 期已繳（變第 ' + (m.paidTerms + 1) + ' 期）' +
+                    '</button>' +
+                  '</div>'
+                : '') +
+            '</div>'
+          );
+        }).join('');
+      }
+
       // ==================== 消費主類別與細項標籤連動 ====================
       function getCategoryLabel(catObj) {
         return (catObj.icon ? catObj.icon + ' ' : '') + catObj.name;
@@ -1380,11 +1696,15 @@
         const cardSel = document.getElementById('select-quick-card');
         const accSel = document.getElementById('select-quick-account');
         if (cardSel) {
+          const prevCard = cardSel.value;
           cardSel.innerHTML = state.cards.map(function (c) {
             const eff = getEffectiveCardDates(c);
             const shortStmt = eff.stmtDate.slice(5).replace('-', '/');
             return '<option value="' + c.id + '">' + c.name + '（本期結帳 ' + shortStmt + '）</option>';
           }).join('');
+          if (prevCard && Array.from(cardSel.options).some(function (o) { return o.value === prevCard; })) {
+            cardSel.value = prevCard;
+          }
         }
         if (accSel) {
           const cashOpt = mode === 'income' ? '<option value="cash">💵 手邊現金（目前 ' + fmtMoney(state.cashBalance) + '）</option>' : '';
@@ -1411,6 +1731,7 @@
         const accLabel = document.getElementById('label-account-select');
         const catWrap = document.getElementById('wrap-quick-category');
         const catLabel = document.getElementById('label-quick-category');
+        const amtLabel = document.getElementById('label-quick-amount');
         const hint = document.getElementById('quick-mode-hint');
 
         refreshQuickSelectOptions(mode);
@@ -1418,8 +1739,10 @@
 
         if (mode === 'income') {
           catLabel.textContent = '收入類別';
+          amtLabel.textContent = '入帳金額 (NT$)';
         } else {
           catLabel.textContent = '消費類別（主類別）';
+          amtLabel.textContent = mode === 'card' ? '消費總金額 (NT$)（分期請填總額）' : '金額 (NT$)';
         }
 
         if (mode === 'card') {
@@ -1427,7 +1750,8 @@
           cardWrap.classList.remove('hidden');
           accWrap.classList.add('hidden');
           catWrap.classList.remove('hidden');
-          hint.textContent = '💡 刷卡消費將依卡片設定之「實際結帳日」自動歸入「本期帳單」或「下期未出帳」';
+          updateQuickInstallmentPreview();
+          hint.textContent = '💡 分期消費可至「💳 卡費撥補」分頁檢視總覽、修改期數（如 24/36）或更新已繳第幾期';
         } else if (mode === 'cash') {
           panel.classList.add('hidden');
           catWrap.classList.remove('hidden');
@@ -1656,7 +1980,7 @@
         }
       }
 
-      // ==================== 信用卡帳單歸戶計算（支援本月實際結帳日覆蓋） ====================
+      // ==================== 信用卡帳單歸戶計算（依剩餘未繳分期與實際結帳日計算） ====================
       function isCurrentCycleByEffectiveDate(txDateStr, effectiveStmtDateStr) {
         if (!txDateStr || !effectiveStmtDateStr) return true;
         return txDateStr <= effectiveStmtDateStr;
@@ -1668,12 +1992,29 @@
         let txNext = 0;
         (state.transactions || []).forEach(function (tx) {
           if (tx.mode === 'card' && tx.targetId === card.id) {
-            const perTerm = Math.round(tx.amount / (tx.installments || 1));
-            if (isCurrentCycleByEffectiveDate(tx.date, eff.stmtDate)) {
-              txCurrent += perTerm;
-              if ((tx.installments || 1) > 1) txNext += perTerm;
+            const m = getInstallmentMeta(tx);
+            if (m.totalTerms <= 1) {
+              if (isCurrentCycleByEffectiveDate(tx.date, eff.stmtDate)) {
+                txCurrent += m.perTerm;
+              } else {
+                txNext += m.perTerm;
+              }
             } else {
-              txNext += perTerm;
+              // 多期分期：僅將「尚未繳清的剩餘期數」計入本期與下期應繳
+              if (m.remTerms <= 0) return;
+              if (m.paidTerms > 0) {
+                // 既有已繳過部分期數的分期：每月固定計入本期與下期（若剩餘 >= 2 期）
+                txCurrent += m.perTerm;
+                if (m.remTerms >= 2) txNext += m.perTerm;
+              } else {
+                // 全新尚未繳過的分期：依刷卡日期與結帳日決定本期或下期起算
+                if (isCurrentCycleByEffectiveDate(tx.date, eff.stmtDate)) {
+                  txCurrent += m.perTerm;
+                  if (m.remTerms >= 2) txNext += m.perTerm;
+                } else {
+                  txNext += m.perTerm;
+                }
+              }
             }
           }
         });
@@ -1853,6 +2194,13 @@
           totalNextBill += sum.totalNext;
         });
 
+        let totalInstRemaining = 0;
+        (state.transactions || []).forEach(function (tx) {
+          if (tx.mode === 'card' && (parseInt(tx.installments, 10) || 1) > 1) {
+            totalInstRemaining += getInstallmentMeta(tx).remAmt;
+          }
+        });
+
         const totalBank = state.accounts.reduce(function (s, a) { return s + (a.balance || 0); }, 0);
         let totalShortfall = 0;
         state.accounts.forEach(function (acc) {
@@ -1866,7 +2214,9 @@
         document.getElementById('kpi-bank-val').textContent = fmtMoney(totalBank);
         document.getElementById('kpi-cash-val').textContent = fmtMoney(state.cashBalance);
         document.getElementById('kpi-bill-val').textContent = fmtMoney(totalCurrentBill);
-        document.getElementById('kpi-next-bill-val').textContent = '下期未出帳：' + fmtMoney(totalNextBill);
+        document.getElementById('kpi-next-bill-val').textContent = totalInstRemaining > 0
+          ? '分期剩餘未繳：' + fmtMoney(totalInstRemaining)
+          : '下期未出帳：' + fmtMoney(totalNextBill);
 
         const diffSub = document.getElementById('kpi-diff-sub');
         if (totalShortfall > 0) {
@@ -1877,8 +2227,9 @@
           diffSub.className = 'text-[11px] text-emerald-600 font-medium mt-1 truncate';
         }
 
-        // 4. 現金儲蓄專戶渲染
+        // 4. 現金儲蓄專戶與全部分期總覽渲染
         renderSavingsVaults();
+        renderInstallmentsOverview();
 
         // 5. 扣款帳戶列表
         document.getElementById('accounts-list-grid').innerHTML = state.accounts.map(function (acc) {
@@ -1918,7 +2269,7 @@
           );
         }).join('');
 
-        // 6. 信用卡列表（含可隨時調整的實際結帳日、扣款日、±1天微調與倒數天數）
+        // 6. 信用卡列表
         document.getElementById('cards-list-grid').innerHTML = state.cards.map(function (card) {
           const sum = cardSummaries[card.id];
           const accObj = state.accounts.find(function (a) { return a.id === card.accountId; });
@@ -1952,7 +2303,6 @@
                 '</div>' +
               '</div>' +
 
-              '<!-- 本月實際結帳日與扣款日顯示＋快捷 ±1天微調列 -->' +
               '<div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-2.5 space-y-2">' +
                 '<div class="flex items-center justify-between text-xs">' +
                   '<span class="text-slate-600 font-semibold">📌 本期結帳截止：</span>' +
@@ -2042,9 +2392,14 @@
             const isInc = tx.mode === 'income';
             const isAtm = tx.mode === 'atm_withdraw';
             let targetName = '手邊現金';
+            let instBadge = '';
             if (tx.mode === 'card') {
               const c = state.cards.find(function (x) { return x.id === tx.targetId; });
-              targetName = c ? (c.name + (tx.installments > 1 ? ' (分' + tx.installments + '期)' : '')) : '信用卡';
+              const m = getInstallmentMeta(tx);
+              targetName = c ? c.name : '信用卡';
+              if (m.totalTerms > 1) {
+                instBadge = '<button type="button" data-edit-inst="' + tx.id + '" class="cursor-pointer text-[10px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">分' + m.totalTerms + '期 (已繳' + m.paidTerms + '期) ✎</button>';
+              }
             } else if (tx.targetId !== 'cash') {
               const a = state.accounts.find(function (x) { return x.id === tx.targetId; });
               targetName = a ? a.name : '銀行帳戶';
@@ -2056,6 +2411,7 @@
                   '<div class="flex items-center gap-1.5 flex-wrap">' +
                     '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">' + tx.category + '</span>' +
                     subTag +
+                    instBadge +
                     '<span class="text-sm font-bold text-slate-900 truncate">' + tx.note + '</span>' +
                   '</div>' +
                   '<div class="text-xs text-slate-400 mt-0.5">' + tx.date + ' ・ ' + targetName + '</div>' +
@@ -2134,6 +2490,7 @@
           targetId: targetId,
           amount: amount,
           installments: 1,
+          paidInstallments: 0,
           category: finalCat,
           subItem: subRaw,
           note: finalNote
@@ -2212,6 +2569,25 @@
         }
       }
 
+      // ==================== 分期編輯彈窗預覽計算 ====================
+      function updateEditInstallmentCalcPreview() {
+        const amt = parseFloat(document.getElementById('edit-inst-amount').value) || 0;
+        const total = Math.max(1, parseInt(document.getElementById('edit-inst-total').value, 10) || 1);
+        const paidInput = document.getElementById('edit-inst-paid');
+        let paid = Math.max(0, parseInt(paidInput.value, 10) || 0);
+        if (paid > total) {
+          paid = total;
+          paidInput.value = total;
+        }
+        const rem = total - paid;
+        const perTerm = Math.round(amt / total);
+        const paidAmt = paid >= total ? amt : perTerm * paid;
+        const remAmt = Math.max(0, amt - paidAmt);
+
+        document.getElementById('edit-inst-calc-summary').innerHTML =
+          '每期約 <strong>' + fmtMoney(perTerm) + '</strong> ・ 已繳 <strong>' + fmtMoney(paidAmt) + '</strong>（' + paid + '期） ・ 剩餘未繳 <strong class="text-rose-600">' + fmtMoney(remAmt) + '</strong>（' + rem + '期）';
+      }
+
       // ==================== 綁定所有互動事件 ====================
       function bindEvents() {
         document.getElementById('input-quick-date').value = getTodayStr();
@@ -2238,6 +2614,64 @@
           openCategoryManager();
         });
 
+        // 極速記帳：分期期數、自訂期數、已繳期數即時連動預覽
+        document.getElementById('select-quick-installments').addEventListener('change', updateQuickInstallmentPreview);
+        document.getElementById('input-custom-installments').addEventListener('input', updateQuickInstallmentPreview);
+        document.getElementById('input-quick-paid-installments').addEventListener('input', updateQuickInstallmentPreview);
+        document.getElementById('input-quick-amount').addEventListener('input', updateQuickInstallmentPreview);
+
+        // 「＋ 補登一筆分期」快捷跳回首頁並自動切到刷卡分期模式
+        document.getElementById('btn-quick-add-installment').addEventListener('click', function () {
+          switchTab('home');
+          setFlowMode('card');
+          const instSel = document.getElementById('select-quick-installments');
+          instSel.value = '24';
+          updateQuickInstallmentPreview();
+          setTimeout(function () {
+            document.getElementById('input-quick-amount').focus();
+          }, 120);
+          showToast('已切換為刷卡分期模式，請填寫總金額、期數與已繳第幾期');
+        });
+
+        // 分期編輯彈窗內部事件
+        document.getElementById('edit-inst-amount').addEventListener('input', updateEditInstallmentCalcPreview);
+        document.getElementById('edit-inst-total').addEventListener('input', updateEditInstallmentCalcPreview);
+        document.getElementById('edit-inst-paid').addEventListener('input', updateEditInstallmentCalcPreview);
+
+        document.getElementById('btn-edit-inst-paid-minus').addEventListener('click', function () {
+          const el = document.getElementById('edit-inst-paid');
+          el.value = Math.max(0, (parseInt(el.value, 10) || 0) - 1);
+          updateEditInstallmentCalcPreview();
+        });
+        document.getElementById('btn-edit-inst-paid-plus').addEventListener('click', function () {
+          const el = document.getElementById('edit-inst-paid');
+          const maxT = Math.max(1, parseInt(document.getElementById('edit-inst-total').value, 10) || 1);
+          el.value = Math.min(maxT, (parseInt(el.value, 10) || 0) + 1);
+          updateEditInstallmentCalcPreview();
+        });
+
+        document.getElementById('form-edit-installment').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const txId = document.getElementById('edit-inst-tx-id').value;
+          const tx = (state.transactions || []).find(function (t) { return t.id === txId; });
+          if (!tx) return;
+
+          const totalTerms = Math.max(1, parseInt(document.getElementById('edit-inst-total').value, 10) || 1);
+          const paidTerms = Math.min(totalTerms, Math.max(0, parseInt(document.getElementById('edit-inst-paid').value, 10) || 0));
+
+          tx.note = document.getElementById('edit-inst-note').value.trim() || tx.note;
+          tx.targetId = document.getElementById('edit-inst-card').value || tx.targetId;
+          tx.amount = parseFloat(document.getElementById('edit-inst-amount').value) || tx.amount;
+          tx.installments = totalTerms;
+          tx.paidInstallments = paidTerms;
+
+          closeModal('modal-edit-installment');
+          persistState();
+          renderAll();
+          showToast('已更新分期進度：已繳 ' + paidTerms + ' / 共 ' + totalTerms + ' 期');
+        });
+
+        // 新增主類別
         document.getElementById('form-add-main-cat').addEventListener('submit', function (e) {
           e.preventDefault();
           const icon = (document.getElementById('input-new-cat-icon').value || '📌').trim();
@@ -2280,7 +2714,6 @@
           showToast('已更新「' + card.name + '」結帳日與扣款日');
         });
 
-        // 依固定預設日重算本月日期按鈕
         document.getElementById('btn-reset-override-dates').addEventListener('click', function () {
           const defStmt = parseInt(document.getElementById('input-default-stmt-day').value, 10) || 15;
           const defDue = parseInt(document.getElementById('input-default-due-day').value, 10) || 3;
@@ -2392,7 +2825,20 @@
           const subItem = mode === 'atm_withdraw' ? '' : document.getElementById('input-quick-subitem').value.trim();
           const noteRaw = document.getElementById('input-quick-note').value.trim();
           const note = noteRaw || subItem || category;
-          const installments = mode === 'card' ? parseInt(document.getElementById('select-quick-installments').value, 10) : 1;
+
+          let installments = 1;
+          let paidInstallments = 0;
+          if (mode === 'card') {
+            const instSelVal = document.getElementById('select-quick-installments').value;
+            if (instSelVal === 'custom') {
+              installments = Math.max(2, parseInt(document.getElementById('input-custom-installments').value, 10) || 24);
+            } else {
+              installments = Math.max(1, parseInt(instSelVal, 10) || 1);
+            }
+            if (installments > 1) {
+              paidInstallments = Math.min(installments, Math.max(0, parseInt(document.getElementById('input-quick-paid-installments').value, 10) || 0));
+            }
+          }
 
           if (!amount || amount <= 0) return;
 
@@ -2409,7 +2855,9 @@
           let targetId = 'cash';
           if (mode === 'card') {
             targetId = document.getElementById('select-quick-card').value;
-            showToast('已登錄刷卡 ' + fmtMoney(amount));
+            showToast(installments > 1
+              ? '已登錄分 ' + installments + ' 期（已繳 ' + paidInstallments + ' 期）'
+              : '已登錄刷卡 ' + fmtMoney(amount));
           } else if (mode === 'cash') {
             state.cashBalance -= amount;
             showToast('現金支出 ' + fmtMoney(amount));
@@ -2443,6 +2891,7 @@
             targetId: targetId,
             amount: amount,
             installments: installments,
+            paidInstallments: paidInstallments,
             category: category,
             subItem: subItem,
             note: note
@@ -2452,7 +2901,9 @@
           document.getElementById('input-quick-amount').value = '';
           document.getElementById('input-quick-subitem').value = '';
           document.getElementById('input-quick-note').value = '';
+          document.getElementById('input-quick-paid-installments').value = '0';
           document.getElementById('chk-save-subitem').checked = false;
+          updateQuickInstallmentPreview();
           persistState();
           renderAll();
         });
@@ -2475,6 +2926,58 @@
 
         // 動態元素事件委託
         document.addEventListener('click', function (e) {
+          // 打開分期編輯視窗
+          const openInstEditBtn = e.target.closest('[data-edit-inst]');
+          if (openInstEditBtn) {
+            const txId = openInstEditBtn.getAttribute('data-edit-inst');
+            const tx = (state.transactions || []).find(function (t) { return t.id === txId; });
+            if (tx) {
+              document.getElementById('edit-inst-tx-id').value = tx.id;
+              document.getElementById('edit-inst-note').value = tx.note || tx.subItem || tx.category;
+              document.getElementById('edit-inst-amount').value = tx.amount;
+              document.getElementById('edit-inst-total').value = Math.max(1, parseInt(tx.installments, 10) || 1);
+              document.getElementById('edit-inst-paid').value = Math.max(0, parseInt(tx.paidInstallments, 10) || 0);
+              document.getElementById('edit-inst-card').innerHTML = state.cards.map(function (c) {
+                return '<option value="' + c.id + '" ' + (c.id === tx.targetId ? 'selected' : '') + '>' + c.name + '</option>';
+              }).join('');
+              updateEditInstallmentCalcPreview();
+              openModal('modal-edit-installment');
+            }
+            return;
+          }
+
+          // 分期編輯彈窗內的快捷期數按鈕（3/6/12/18/24/36）
+          const presetInstBtn = e.target.closest('[data-preset-inst]');
+          if (presetInstBtn) {
+            document.getElementById('edit-inst-total').value = presetInstBtn.getAttribute('data-preset-inst');
+            updateEditInstallmentCalcPreview();
+            return;
+          }
+
+          // 快捷「標記 +1 期已繳」
+          const advInstBtn = e.target.closest('[data-adv-inst-paid]');
+          if (advInstBtn) {
+            const txId = advInstBtn.getAttribute('data-adv-inst-paid');
+            const tx = (state.transactions || []).find(function (t) { return t.id === txId; });
+            if (tx) {
+              const total = Math.max(1, parseInt(tx.installments, 10) || 1);
+              const nextPaid = Math.min(total, (parseInt(tx.paidInstallments, 10) || 0) + 1);
+              tx.paidInstallments = nextPaid;
+              persistState();
+              renderAll();
+              showToast('已更新進度：第 ' + nextPaid + ' / 共 ' + total + ' 期');
+            }
+            return;
+          }
+
+          // 分期篩選切換
+          const instFilterBtn = e.target.closest('[data-inst-filter]');
+          if (instFilterBtn) {
+            installmentFilter = instFilterBtn.getAttribute('data-inst-filter');
+            renderInstallmentsOverview();
+            return;
+          }
+
           // 打開信用卡結帳日/扣款日編輯彈窗
           const openCardDatesBtn = e.target.closest('[data-edit-card-dates]');
           if (openCardDatesBtn) {
@@ -2541,7 +3044,7 @@
             return;
           }
 
-          // 類別管理器：上下排序、改名、刪除、新增/刪除細項
+          // 類別管理器操作
           const catUp = e.target.closest('[data-cat-up]');
           if (catUp) {
             const id = catUp.getAttribute('data-cat-up');
@@ -2913,7 +3416,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = '個人理財備份_' + getTodayStr() + '.json';
+          a.download = '記帳備份_' + getTodayStr() + '.json';
           a.click();
           URL.revokeObjectURL(url);
           showToast('已匯出 JSON 備份檔');
