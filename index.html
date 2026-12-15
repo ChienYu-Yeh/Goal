@@ -26,7 +26,6 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    /* 所有彈出視窗預設完全隱藏，絕不產生透明覆蓋層阻擋點擊 */
     .app-modal {
       display: none !important;
       pointer-events: none !important;
@@ -64,7 +63,7 @@
   <!-- Toast 通知容器 -->
   <div id="toast-container" class="fixed top-4 left-4 right-4 md:left-auto md:right-5 md:w-96 z-50 flex flex-col gap-2"></div>
 
-  <!-- 頂部極簡標題列 -->
+  <!-- 頂部標題列 -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -79,14 +78,13 @@
         </div>
       </div>
 
-      <!-- 右上角設定按鈕 -->
       <button type="button" id="btn-open-settings" class="shrink-0 cursor-pointer bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 border border-slate-300 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1">
         <span>⚙️</span>
         <span>設定</span>
       </button>
     </div>
 
-    <!-- 頂部橫向捲動分頁標籤列 (6 大分頁) -->
+    <!-- 頂部橫向捲動分頁標籤列 -->
     <div class="bg-slate-50 border-t border-slate-200/80">
       <div class="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button type="button" data-nav="home" class="top-nav-btn shrink-0 cursor-pointer px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white shadow-2xs transition">
@@ -114,10 +112,10 @@
   <!-- 主內容區 -->
   <main class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-5">
 
-    <!-- ==================== 分頁 1：🏠 首頁（總覽儀表板 ＋ 現金儲蓄專戶 ＋ 極速記帳） ==================== -->
+    <!-- ==================== 分頁 1：🏠 首頁（總覽儀表板 ＋ 極速記帳 ＋ 儲蓄專戶） ==================== -->
     <section id="tab-home" class="tab-panel space-y-4 sm:space-y-5">
 
-      <!-- 1. 單列收支摘要列（一列橫向卡片，點擊跳轉月收支圓餅圖） -->
+      <!-- 1. 單列收支快覽 -->
       <div id="home-row-monthly" role="button" tabindex="0" class="cursor-pointer bg-white hover:bg-slate-50 active:bg-slate-100 rounded-2xl border border-slate-200 p-3.5 sm:px-5 sm:py-3.5 shadow-2xs transition">
         <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
           <span id="home-month-label" class="font-bold text-slate-600">📊 本月收支快覽</span>
@@ -139,7 +137,7 @@
         </div>
       </div>
 
-      <!-- 2. 單列股票達成度列（一列橫向卡片，點擊跳轉 🎯 goal） -->
+      <!-- 2. 單列股票達成度 -->
       <div id="home-row-goal" role="button" tabindex="0" class="cursor-pointer bg-slate-900 hover:bg-slate-800 text-white rounded-2xl p-3.5 sm:px-5 sm:py-3.5 shadow-xs transition space-y-2">
         <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -158,7 +156,7 @@
         </div>
       </div>
 
-      <!-- 3. 財務狀態總覽小卡（2x2 網格） -->
+      <!-- 3. 財務狀態總覽 2x2 卡片 -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div id="card-kpi-salary" role="button" tabindex="0" class="cursor-pointer bg-white hover:bg-slate-50 active:bg-slate-100 p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs transition">
           <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
@@ -197,11 +195,16 @@
         </div>
       </div>
 
-      <!-- 4. ⚡ 極速記帳面板（僅在首頁顯示，已移除多餘網址參數提示） -->
+      <!-- 4. ⚡ 極速記帳面板（支援 10 大主類別 ＋ 自訂細項標籤與自由輸入） -->
       <div id="quick-record-section" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 flex items-center gap-2">
-          <span class="text-amber-400">⚡</span>
-          <h2 class="font-bold text-sm sm:text-base">極速記帳</h2>
+        <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-amber-400">⚡</span>
+            <h2 class="font-bold text-sm sm:text-base">極速記帳</h2>
+          </div>
+          <button type="button" id="btn-open-cat-manager-top" class="cursor-pointer text-xs bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg font-semibold">
+            ✏️ 管理類別與細項
+          </button>
         </div>
 
         <form id="quick-record-form" class="p-4 sm:p-5 space-y-4">
@@ -256,30 +259,56 @@
             </div>
           </div>
 
-          <!-- 金額、日期、類別、備註 -->
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-3">
+          <!-- 金額與交易日期 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">金額 (NT$)</label>
               <input type="number" id="input-quick-amount" required min="1" step="1" placeholder="請輸入金額"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-lg font-extrabold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
-            <div class="sm:col-span-3">
+            <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">交易日期</label>
               <input type="date" id="input-quick-date" required
                 class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white" />
             </div>
-            <div class="sm:col-span-3" id="wrap-quick-category">
-              <label id="label-quick-category" class="block text-xs font-bold text-slate-600 mb-1">消費類別</label>
-              <select id="select-quick-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white"></select>
+          </div>
+
+          <!-- 主類別 ＋ 可打細項區塊 -->
+          <div id="wrap-quick-category" class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-5">
+                <div class="flex items-center justify-between mb-1">
+                  <label id="label-quick-category" class="text-xs font-bold text-slate-700">消費類別（主類別）</label>
+                  <button type="button" id="btn-inline-edit-cats" class="cursor-pointer text-[11px] font-bold text-blue-600 hover:underline">✏️ 增減修改</button>
+                </div>
+                <select id="select-quick-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 bg-white"></select>
+              </div>
+
+              <div class="sm:col-span-7" id="wrap-subitem-box">
+                <div class="flex items-center justify-between mb-1">
+                  <label for="input-quick-subitem" class="text-xs font-bold text-slate-700">消費細項（可直接輸入或點下方標籤）</label>
+                  <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer">
+                    <input type="checkbox" id="chk-save-subitem" class="rounded border-slate-300" />
+                    <span>存為常用細項</span>
+                  </label>
+                </div>
+                <input type="text" id="input-quick-subitem" placeholder="例：午餐、尿布奶粉、柴犬飼料、電費..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 bg-white" />
+              </div>
             </div>
-            <div class="sm:col-span-3">
-              <label class="block text-xs font-bold text-slate-600 mb-1">備註說明</label>
-              <input type="text" id="input-quick-note" placeholder="例：全聯、午餐、薪資入帳"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800" />
+
+            <!-- 常用細項快速點選標籤列 -->
+            <div id="subitem-chips-wrap" class="flex items-center gap-1.5 flex-wrap pt-0.5"></div>
+
+            <!-- 備註說明 -->
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">補充備註（選填）</label>
+              <input type="text" id="input-quick-note" placeholder="例：全聯採買、公司聚餐、蝦皮購物"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-800 bg-white" />
             </div>
           </div>
 
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
             <span id="quick-mode-hint" class="text-xs text-slate-500">💡 刷卡消費將依結帳日自動歸入「本期帳單」或「下期未出帳」</span>
             <button type="submit" class="w-full sm:w-auto cursor-pointer bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-6 py-2.5 rounded-xl shadow-xs transition">
               ✓ 儲存並更新試算
@@ -288,7 +317,7 @@
         </form>
       </div>
 
-      <!-- 5. 🏦 現金儲蓄專戶（各銀行目的存款追蹤，可自由增減與修改） -->
+      <!-- 5. 🏦 現金儲蓄專戶（各銀行目的存款追蹤） -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3.5">
           <div>
@@ -303,7 +332,6 @@
           </button>
         </div>
 
-        <!-- 現金資產合併總覽條 -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
           <div>
             <div class="text-[11px] text-emerald-800 font-semibold">專戶儲蓄合計</div>
@@ -319,7 +347,6 @@
           </div>
         </div>
 
-        <!-- 專戶卡片網格 -->
         <div id="savings-vault-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
       </div>
 
@@ -354,12 +381,12 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁 3：📊 月收支報表 (純原生 SVG 支出圓餅圖) ==================== -->
+    <!-- ==================== 分頁 3：📊 月收支報表（純原生 SVG 圓餅圖 ＋ 細項分布） ==================== -->
     <section id="tab-monthly" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="font-bold text-slate-900 text-base sm:text-lg">📊 每月收支總覽與支出結構圓餅圖</h2>
-          <p class="text-xs text-slate-500">切換不同月份，檢視當月總收入、總支出、儲蓄率與各消費類別佔比</p>
+          <p class="text-xs text-slate-500">切換不同月份，檢視總收入、總支出、各主類別圓餅圖與細項統計</p>
         </div>
         <div class="flex items-center gap-2 self-start sm:self-auto">
           <button type="button" id="btn-month-prev" class="cursor-pointer px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm">
@@ -394,7 +421,7 @@
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
-        <h3 class="font-bold text-slate-900 text-base mb-4">🍩 當月各類別支出圓餅圖</h3>
+        <h3 class="font-bold text-slate-900 text-base mb-4">🍩 當月各主類別支出圓餅圖（含細項小計）</h3>
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-5 flex flex-col items-center justify-center">
             <div id="monthly-pie-svg-wrap" class="w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center"></div>
@@ -584,7 +611,7 @@
             <p class="text-xs text-slate-500">刪除任意紀錄時，系統會自動回沖對應的銀行帳戶、現金或卡費餘額</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="input-history-search" placeholder="🔍 搜尋備註或分類..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white text-slate-800" />
+            <input type="text" id="input-history-search" placeholder="🔍 搜尋細項、分類或備註..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white text-slate-800" />
             <select id="filter-history-mode" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white text-slate-700">
               <option value="ALL">所有交易類型</option>
               <option value="income">💰 收入入帳</option>
@@ -601,7 +628,7 @@
 
   </main>
 
-  <!-- 手機版底部固定導覽列（6 等分獨立按鈕，無懸浮凸出遮罩，完整保留安全邊距） -->
+  <!-- 手機版底部固定導覽列 -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 bottom-nav-safe px-1 grid grid-cols-6 items-center shadow-lg">
     <button type="button" data-nav="home" class="bottom-nav-btn cursor-pointer flex flex-col items-center justify-center h-full text-slate-900 font-extrabold">
       <span class="text-base leading-none">🏠</span>
@@ -629,15 +656,27 @@
     </button>
   </nav>
 
-  <!-- ==================== 彈窗 1：⚙️ 設定 / 雲端同步與重置 ==================== -->
+  <!-- ==================== 彈窗 1：⚙️ 設定 / 類別管理 / Firebase 雲端與重置 ==================== -->
   <div id="modal-settings" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
-        <h3 class="font-bold text-base">⚙️ 設定 / Firebase 雲端與重置</h3>
+        <h3 class="font-bold text-base">⚙️ 設定 / 類別與雲端管理</h3>
         <button type="button" data-close-modal="modal-settings" class="cursor-pointer px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-bold">✕ 關閉</button>
       </div>
 
       <div class="p-5 space-y-5 overflow-y-auto">
+        <!-- 消費主類別與細項管理快捷區 -->
+        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-slate-900 text-sm">🏷️ 消費主類別與常用細項設定</h4>
+            <button type="button" id="btn-open-cat-from-settings" class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold">
+              ✏️ 開啟類別管理
+            </button>
+          </div>
+          <p class="text-xs text-slate-600">可隨時增減或修改主類別（飲食、衣、住、行、育、樂、寵物、保險、税費、其他）及各類別底下的常用細項標籤。</p>
+        </div>
+
+        <!-- Firebase 雲端同步 -->
         <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="font-bold text-slate-900 text-sm">☁️ Firebase Firestore 雲端同步</h4>
@@ -662,9 +701,10 @@
           </div>
         </div>
 
+        <!-- 清空範例資料 -->
         <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5">
           <h4 class="font-bold text-amber-950 text-sm">🧹 清空範例資料・從零開始登錄</h4>
-          <p class="text-xs text-amber-900">連續點擊兩下確認按鈕，將把所有帳戶餘額、卡費、儲蓄專戶金額、流水與 ETF 庫存歸零（保留銀行帳戶與信用卡架構）。</p>
+          <p class="text-xs text-amber-900">連續點擊兩下確認按鈕，將把所有帳戶餘額、卡費、儲蓄專戶金額、流水與 ETF 庫存歸零（保留銀行帳戶、信用卡與類別設定）。</p>
           <div class="flex flex-wrap gap-2">
             <button type="button" id="btn-clear-demo" class="cursor-pointer bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold">
               🧹 一鍵清空範例資料（歸零）
@@ -675,6 +715,7 @@
           </div>
         </div>
 
+        <!-- JSON 備份匯出 / 匯入 -->
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
           <h4 class="font-bold text-slate-900 text-sm">💾 JSON 備份匯出 / 匯入</h4>
           <div class="flex flex-wrap gap-2">
@@ -691,7 +732,36 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 2：新增 / 編輯現金儲蓄專戶 ==================== -->
+  <!-- ==================== 彈窗 2：✏️ 消費主類別與細項管理視窗 ==================== -->
+  <div id="modal-categories" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base">✏️ 消費主類別與細項管理</h3>
+        <button type="button" data-close-modal="modal-categories" class="cursor-pointer px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-bold">✕ 完成</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- 新增主類別表單 -->
+        <form id="form-add-main-cat" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+          <div class="text-xs font-bold text-slate-700">＋ 新增主類別</div>
+          <div class="flex gap-2">
+            <input type="text" id="input-new-cat-icon" value="📌" maxlength="4" placeholder="圖示"
+              class="w-14 px-2 py-2 rounded-xl border border-slate-300 bg-white text-center text-base" />
+            <input type="text" id="input-new-cat-name" required placeholder="輸入主類別名稱（例：醫療、孝親）"
+              class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold" />
+            <button type="submit" class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">
+              新增
+            </button>
+          </div>
+        </form>
+
+        <!-- 主類別列表（可改名、排序、刪除、管理底下細項標籤） -->
+        <div id="cat-manager-list" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：新增 / 編輯現金儲蓄專戶 ==================== -->
   <div id="modal-savings-vault" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-emerald-700 text-white px-5 py-4 flex items-center justify-between">
@@ -738,7 +808,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 3：新增扣款帳戶 ==================== -->
+  <!-- ==================== 彈窗 4：新增扣款帳戶 ==================== -->
   <div id="modal-add-account" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
@@ -759,7 +829,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 4：新增信用卡 ==================== -->
+  <!-- ==================== 彈窗 5：新增信用卡 ==================== -->
   <div id="modal-add-card" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-blue-700 text-white px-5 py-4 flex items-center justify-between">
@@ -790,7 +860,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 5：新增 ETF 庫存 ==================== -->
+  <!-- ==================== 彈窗 6：新增 ETF 庫存 ==================== -->
   <div id="modal-add-etf" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-emerald-800 text-white px-5 py-4 flex items-center justify-between">
@@ -823,7 +893,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 6：通用修改金額視窗 ==================== -->
+  <!-- ==================== 彈窗 7：通用修改金額視窗 ==================== -->
   <div id="modal-edit-number" class="app-modal fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -843,9 +913,9 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'chienyu_finance_state_v6';
-      const FB_CFG_KEY = 'chienyu_fb_cfg_v6';
-      const FB_VAULT_KEY = 'chienyu_fb_vault_v6';
+      const STORAGE_KEY = 'chienyu_finance_state_v7';
+      const FB_CFG_KEY = 'chienyu_fb_cfg_v7';
+      const FB_VAULT_KEY = 'chienyu_fb_vault_v7';
 
       const GOAL_INITIAL_CAPITAL = 360000;
       const GOAL_EARLY_MONTHLY = 10000;
@@ -854,21 +924,27 @@
       const GOAL_FINAL_TARGET = 28270000;
       const GOAL_MILESTONES = [1, 2, 3, 5, 10, 15, 20, 25, 30, 34];
 
-      const EXPENSE_CATS = [
-        '🍱 餐飲飲食',
-        '🧸 育兒教育',
-        '🐾 寵物開銷',
-        '🚇 交通通勤',
-        '🛍️ 購物日用',
-        '🛡️ 保險稅費',
-        '🤝 還媽媽借款',
-        '📦 其他支出'
-      ];
+      // 預設 10 大主類別（飲食、衣、住、行、育、樂、寵物、保險、税費、其他）及常用細項
+      function getDefaultCategories() {
+        return [
+          { id: 'cat_food', icon: '🍱', name: '飲食', subItems: ['早餐', '午餐', '晚餐', '飲料咖啡', '超市食材'] },
+          { id: 'cat_cloth', icon: '👕', name: '衣', subItems: ['日常服飾', '鞋包配件', '洗衣清潔'] },
+          { id: 'cat_home', icon: '🏠', name: '住', subItems: ['房租房貸', '水電瓦斯', '網路手機費', '居家日用品'] },
+          { id: 'cat_trans', icon: '🚇', name: '行', subItems: ['捷運公車', '加油停車', '高鐵台鐵', '計程車'] },
+          { id: 'cat_kid', icon: '🧸', name: '育', subItems: ['奶粉尿布', '童裝用品', '學費書籍', '兒童醫療'] },
+          { id: 'cat_fun', icon: '🎮', name: '樂', subItems: ['聚餐出遊', '影音訂閱', '運動休閒', '禮物交際'] },
+          { id: 'cat_pet', icon: '🐾', name: '寵物', subItems: ['飼料主食', '零食玩具', '貓砂耗材', '美容醫療'] },
+          { id: 'cat_ins', icon: '🛡️', name: '保險', subItems: ['壽險醫療險', '意外險', '汽機車險', '寵物險'] },
+          { id: 'cat_tax', icon: '🧾', name: '税費', subItems: ['所得稅', '牌照燃料稅', '房屋地價稅', '規費手續費'] },
+          { id: 'cat_other', icon: '📦', name: '其他', subItems: ['還媽媽借款', '醫療保健', '雜支'] }
+        ];
+      }
+
       const INCOME_CATS = ['💼 薪資實領', '🧧 獎金／禮金', '📈 股息／副業', '✨ 退稅／其他收入'];
 
       const PIE_COLORS = [
-        '#2563eb', '#10b981', '#f59e0b', '#ef4444',
-        '#8b5cf6', '#ec4899', '#06b6d4', '#64748b'
+        '#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+        '#ec4899', '#06b6d4', '#14b8a6', '#f97316', '#64748b'
       ];
 
       function getTodayStr() {
@@ -887,6 +963,7 @@
         return {
           salary: 37000,
           cashBalance: 0,
+          categories: getDefaultCategories(),
           accounts: [
             { id: 'acc_cathay', name: '國泰世華', balance: 0 },
             { id: 'acc_taishin', name: '台新銀行', balance: 0 },
@@ -930,10 +1007,10 @@
           { id: 'etf_2', symbol: '00922', name: '國泰台灣領袖50', shares: 5000, avgCost: 19.2, currentPrice: 21.6 }
         ];
         base.transactions = [
-          { id: 'tx_demo_1', date: ym + '-05', mode: 'income', targetId: 'acc_taishin', amount: 37000, installments: 1, category: '💼 薪資實領', note: '本月薪資入帳' },
-          { id: 'tx_demo_2', date: ym + '-08', mode: 'card', targetId: 'card_cathay', amount: 3200, installments: 1, category: '🧸 育兒教育', note: '奶粉與日用品' },
-          { id: 'tx_demo_3', date: ym + '-10', mode: 'card', targetId: 'card_ctbc', amount: 1850, installments: 1, category: '🍱 餐飲飲食', note: '全聯與餐廳聚餐' },
-          { id: 'tx_demo_4', date: today, mode: 'cash', targetId: 'cash', amount: 650, installments: 1, category: '🐾 寵物開銷', note: '寵物飼料零食' }
+          { id: 'tx_demo_1', date: ym + '-05', mode: 'income', targetId: 'acc_taishin', amount: 37000, installments: 1, category: '💼 薪資實領', subItem: '月薪', note: '本月薪資入帳' },
+          { id: 'tx_demo_2', date: ym + '-08', mode: 'card', targetId: 'card_cathay', amount: 3200, installments: 1, category: '🧸 育', subItem: '奶粉尿布', note: '大樹藥局採買' },
+          { id: 'tx_demo_3', date: ym + '-10', mode: 'card', targetId: 'card_ctbc', amount: 1850, installments: 1, category: '🍱 飲食', subItem: '超市食材', note: '全聯採買' },
+          { id: 'tx_demo_4', date: today, mode: 'cash', targetId: 'cash', amount: 650, installments: 1, category: '🐾 寵物', subItem: '飼料主食', note: '毛孩飼料' }
         ];
         return base;
       }
@@ -943,7 +1020,11 @@
           const saved = localStorage.getItem(STORAGE_KEY);
           if (saved) {
             const parsed = JSON.parse(saved);
-            return Object.assign(getEmptyStructure(), parsed);
+            const merged = Object.assign(getEmptyStructure(), parsed);
+            if (!Array.isArray(merged.categories) || merged.categories.length === 0) {
+              merged.categories = getDefaultCategories();
+            }
+            return merged;
           }
         } catch (e) {
           console.error(e);
@@ -1069,6 +1150,107 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      // ==================== 消費主類別與細項標籤連動 ====================
+      function getCategoryLabel(catObj) {
+        return (catObj.icon ? catObj.icon + ' ' : '') + catObj.name;
+      }
+
+      function renderSubItemChips() {
+        const mode = document.getElementById('input-flow-mode').value;
+        const chipsWrap = document.getElementById('subitem-chips-wrap');
+        if (!chipsWrap) return;
+
+        if (mode === 'income') {
+          chipsWrap.innerHTML = ['月薪', '獎金', '股息', '退稅'].map(function (s) {
+            return '<button type="button" data-pick-sub="' + s + '" class="cursor-pointer text-[11px] px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 text-slate-700 font-medium">' + s + '</button>';
+          }).join('');
+          return;
+        }
+
+        const selectedCatLabel = document.getElementById('select-quick-category').value;
+        const catObj = (state.categories || []).find(function (c) {
+          return getCategoryLabel(c) === selectedCatLabel || c.name === selectedCatLabel;
+        });
+        const subs = catObj && Array.isArray(catObj.subItems) ? catObj.subItems : [];
+
+        if (subs.length === 0) {
+          chipsWrap.innerHTML = '<span class="text-[11px] text-slate-400">可直接在上方輸入細項名稱，並勾選「存為常用細項」</span>';
+        } else {
+          chipsWrap.innerHTML =
+            '<span class="text-[10px] font-bold text-slate-400 mr-0.5">常用細項：</span>' +
+            subs.map(function (s) {
+              return '<button type="button" data-pick-sub="' + s + '" class="cursor-pointer text-[11px] px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-700 font-semibold transition">' + s + '</button>';
+            }).join('');
+        }
+      }
+
+      function refreshCategoryDropdown() {
+        const mode = document.getElementById('input-flow-mode').value;
+        const catSelect = document.getElementById('select-quick-category');
+        if (!catSelect) return;
+
+        const prevVal = catSelect.value;
+        if (mode === 'income') {
+          catSelect.innerHTML = INCOME_CATS.map(function (c) {
+            return '<option value="' + c + '">' + c + '</option>';
+          }).join('');
+        } else {
+          const cats = state.categories || getDefaultCategories();
+          catSelect.innerHTML = cats.map(function (c) {
+            const label = getCategoryLabel(c);
+            return '<option value="' + label + '">' + label + '</option>';
+          }).join('');
+        }
+
+        if (prevVal && Array.from(catSelect.options).some(function (o) { return o.value === prevVal; })) {
+          catSelect.value = prevVal;
+        }
+        renderSubItemChips();
+      }
+
+      // 渲染「消費主類別與細項管理」視窗內容
+      function renderCategoryManagerModal() {
+        const listEl = document.getElementById('cat-manager-list');
+        if (!listEl) return;
+        const cats = state.categories || [];
+
+        listEl.innerHTML = cats.map(function (cat, idx) {
+          const subs = cat.subItems || [];
+          return (
+            '<div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5 shadow-2xs">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<span class="text-lg">' + (cat.icon || '📌') + '</span>' +
+                  '<span class="font-extrabold text-slate-900 text-sm truncate">' + cat.name + '</span>' +
+                  '<span class="text-[10px] text-slate-400">(' + subs.length + ' 細項)</span>' +
+                '</div>' +
+                '<div class="flex items-center gap-1 shrink-0">' +
+                  (idx > 0 ? '<button type="button" data-cat-up="' + cat.id + '" class="cursor-pointer px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">↑</button>' : '') +
+                  (idx < cats.length - 1 ? '<button type="button" data-cat-down="' + cat.id + '" class="cursor-pointer px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">↓</button>' : '') +
+                  '<button type="button" data-cat-rename="' + cat.id + '" class="cursor-pointer px-2 py-1 rounded bg-blue-50 text-blue-700 text-xs font-bold">改名</button>' +
+                  '<button type="button" data-cat-del="' + cat.id + '" class="cursor-pointer px-2 py-1 rounded bg-rose-50 text-rose-600 text-xs font-bold">刪除</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<!-- 細項標籤列 -->' +
+              '<div class="flex flex-wrap gap-1.5 items-center pt-1 border-t border-slate-100">' +
+                subs.map(function (sub, sIdx) {
+                  return (
+                    '<span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-medium">' +
+                      '<span>' + sub + '</span>' +
+                      '<button type="button" data-sub-del="' + cat.id + '" data-sub-idx="' + sIdx + '" class="cursor-pointer text-slate-400 hover:text-rose-600 font-bold ml-0.5">✕</button>' +
+                    '</span>'
+                  );
+                }).join('') +
+                '<button type="button" data-sub-add="' + cat.id + '" class="cursor-pointer text-xs px-2.5 py-1 rounded-lg border border-dashed border-blue-400 text-blue-600 hover:bg-blue-50 font-bold">' +
+                  '＋ 新增細項' +
+                '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
       // ==================== 極速記帳模式切換 ====================
       function refreshQuickSelectOptions(mode) {
         const cardSel = document.getElementById('select-quick-card');
@@ -1103,17 +1285,15 @@
         const accLabel = document.getElementById('label-account-select');
         const catWrap = document.getElementById('wrap-quick-category');
         const catLabel = document.getElementById('label-quick-category');
-        const catSelect = document.getElementById('select-quick-category');
         const hint = document.getElementById('quick-mode-hint');
 
         refreshQuickSelectOptions(mode);
+        refreshCategoryDropdown();
 
         if (mode === 'income') {
           catLabel.textContent = '收入類別';
-          catSelect.innerHTML = INCOME_CATS.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('');
         } else {
-          catLabel.textContent = '消費類別';
-          catSelect.innerHTML = EXPENSE_CATS.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('');
+          catLabel.textContent = '消費類別（主類別）';
         }
 
         if (mode === 'card') {
@@ -1150,7 +1330,7 @@
         }
       }
 
-      // ==================== 🏦 現金儲蓄專戶渲染與操作 ====================
+      // ==================== 🏦 現金儲蓄專戶渲染 ====================
       function renderSavingsVaults() {
         const vaults = state.savingsVaults || [];
         const vaultTotal = vaults.reduce(function (s, v) { return s + (Number(v.amount) || 0); }, 0);
@@ -1193,7 +1373,7 @@
         }).join('');
       }
 
-      // ==================== 📊 月收支報表與原生 SVG 圓餅圖 ====================
+      // ==================== 📊 月收支報表與原生 SVG 圓餅圖（含細項小計） ====================
       function getMonthSummary(ym) {
         const monthTxs = (state.transactions || []).filter(function (tx) {
           return tx.date && tx.date.slice(0, 7) === ym;
@@ -1203,6 +1383,7 @@
         let totalExpense = 0;
         let expCount = 0;
         const catTotals = {};
+        const catSubMap = {};
 
         monthTxs.forEach(function (tx) {
           const amt = Number(tx.amount) || 0;
@@ -1212,8 +1393,11 @@
           } else if (tx.mode === 'card' || tx.mode === 'cash' || tx.mode === 'bank_debit') {
             totalExpense += amt;
             expCount += 1;
-            const cat = tx.category || '📦 其他支出';
+            const cat = tx.category || '📦 其他';
             catTotals[cat] = (catTotals[cat] || 0) + amt;
+            if (!catSubMap[cat]) catSubMap[cat] = {};
+            const subKey = (tx.subItem && tx.subItem.trim()) ? tx.subItem.trim() : '未填細項';
+            catSubMap[cat][subKey] = (catSubMap[cat][subKey] || 0) + amt;
           }
         });
         return {
@@ -1223,7 +1407,8 @@
           totalExpense: totalExpense,
           expCount: expCount,
           netSavings: totalIncome - totalExpense,
-          catTotals: catTotals
+          catTotals: catTotals,
+          catSubMap: catSubMap
         };
       }
 
@@ -1291,6 +1476,11 @@
           legendWrap.innerHTML = sortedCats.map(function (item, idx) {
             const pctText = ((item.amount / sum.totalExpense) * 100).toFixed(1);
             const color = PIE_COLORS[idx % PIE_COLORS.length];
+            const subsObj = sum.catSubMap[item.category] || {};
+            const subEntries = Object.keys(subsObj).map(function (k) {
+              return k + ' ' + fmtMoney(subsObj[k]);
+            }).join(' ・ ');
+
             return (
               '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">' +
                 '<div class="flex items-center justify-between text-xs sm:text-sm">' +
@@ -1306,6 +1496,7 @@
                 '<div class="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">' +
                   '<div class="h-1.5 rounded-full" style="width:' + pctText + '%; background-color:' + color + '"></div>' +
                 '</div>' +
+                (subEntries ? '<div class="text-[11px] text-slate-500 pl-5 truncate">細項：' + subEntries + '</div>' : '') +
               '</div>'
             );
           }).join('');
@@ -1319,12 +1510,14 @@
           listEl.innerHTML = sum.monthTxs.map(function (tx) {
             const isInc = tx.mode === 'income';
             const isAtm = tx.mode === 'atm_withdraw';
+            const subBadge = tx.subItem ? '<span class="text-[10px] px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">' + tx.subItem + '</span>' : '';
             return (
               '<div class="py-3 flex items-center justify-between gap-3">' +
                 '<div class="min-w-0">' +
-                  '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<div class="flex items-center gap-1.5 flex-wrap">' +
+                    '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">' + tx.category + '</span>' +
+                    subBadge +
                     '<span class="text-sm font-bold text-slate-900 truncate">' + tx.note + '</span>' +
-                    '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">' + tx.category + '</span>' +
                   '</div>' +
                   '<div class="text-xs text-slate-400 mt-0.5">' + tx.date + '</div>' +
                 '</div>' +
@@ -1502,8 +1695,9 @@
       function renderAll() {
         const currentMode = document.getElementById('input-flow-mode').value || 'card';
         refreshQuickSelectOptions(currentMode);
+        refreshCategoryDropdown();
 
-        // 1. 首頁單列收支快覽（本月）
+        // 1. 首頁單列收支快覽
         const thisYm = getCurrentMonthStr();
         const curMonthSum = getMonthSummary(thisYm);
         document.getElementById('home-month-label').textContent = '📊 ' + thisYm + ' 本月收支快覽';
@@ -1658,12 +1852,15 @@
         document.getElementById('retire-total-fv').textContent = fmtMoney(totalFv);
         document.getElementById('retire-goal-diff').textContent = (goalDiff >= 0 ? '+' : '') + fmtMoney(goalDiff);
 
-        // 8. 全部流水明細（含關鍵字搜尋）
+        // 8. 全部流水明細（含搜尋細項、分類、備註）
         const filterMode = document.getElementById('filter-history-mode').value;
         const searchKey = (document.getElementById('input-history-search').value || '').trim().toLowerCase();
         const filteredTx = (state.transactions || []).filter(function (t) {
           const modeOk = filterMode === 'ALL' || t.mode === filterMode;
-          const keyOk = !searchKey || (t.note && t.note.toLowerCase().indexOf(searchKey) !== -1) || (t.category && t.category.toLowerCase().indexOf(searchKey) !== -1);
+          const keyOk = !searchKey ||
+            (t.note && t.note.toLowerCase().indexOf(searchKey) !== -1) ||
+            (t.category && t.category.toLowerCase().indexOf(searchKey) !== -1) ||
+            (t.subItem && t.subItem.toLowerCase().indexOf(searchKey) !== -1);
           return modeOk && keyOk;
         });
 
@@ -1682,12 +1879,14 @@
               const a = state.accounts.find(function (x) { return x.id === tx.targetId; });
               targetName = a ? a.name : '銀行帳戶';
             }
+            const subTag = tx.subItem ? '<span class="text-[10px] px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">' + tx.subItem + '</span>' : '';
             return (
               '<div class="py-3 flex items-center justify-between gap-3">' +
                 '<div class="min-w-0">' +
-                  '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<div class="flex items-center gap-1.5 flex-wrap">' +
+                    '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">' + tx.category + '</span>' +
+                    subTag +
                     '<span class="text-sm font-bold text-slate-900 truncate">' + tx.note + '</span>' +
-                    '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">' + tx.category + '</span>' +
                   '</div>' +
                   '<div class="text-xs text-slate-400 mt-0.5">' + tx.date + ' ・ ' + targetName + '</div>' +
                 '</div>' +
@@ -1704,6 +1903,69 @@
 
         renderMonthlyReport();
         renderGoalSection();
+      }
+
+      // ==================== iPhone 捷徑背景直連記帳處理 (?shortcut=1) ====================
+      function processShortcutUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('shortcut') !== '1') return;
+
+        const method = (params.get('method') || '現金').trim();
+        const amount = parseFloat(params.get('amount') || '0');
+        const catRaw = (params.get('cat') || '其他').trim();
+        const subRaw = (params.get('subcat') || '').trim();
+        const noteRaw = (params.get('note') || '').trim();
+
+        if (!amount || amount <= 0) return;
+
+        let mode = 'cash';
+        let targetId = 'cash';
+
+        if (method.indexOf('國泰') !== -1) {
+          mode = 'card';
+          const c = state.cards.find(function (x) { return x.name.indexOf('國泰') !== -1; });
+          targetId = c ? c.id : 'card_cathay';
+        } else if (method.indexOf('中信') !== -1) {
+          mode = 'card';
+          const c = state.cards.find(function (x) { return x.name.indexOf('中信') !== -1; });
+          targetId = c ? c.id : 'card_ctbc';
+        } else if (method.indexOf('玉山') !== -1) {
+          mode = 'card';
+          const c = state.cards.find(function (x) { return x.name.indexOf('玉山') !== -1; });
+          targetId = c ? c.id : 'card_esun';
+        } else if (method.indexOf('台新') !== -1) {
+          mode = 'card';
+          const c = state.cards.find(function (x) { return x.name.indexOf('台新') !== -1; });
+          targetId = c ? c.id : 'card_taishin';
+        } else {
+          mode = 'cash';
+          targetId = 'cash';
+          state.cashBalance -= amount;
+        }
+
+        const matchedCat = (state.categories || []).find(function (c) {
+          return c.name === catRaw || getCategoryLabel(c).indexOf(catRaw) !== -1;
+        });
+        const finalCat = matchedCat ? getCategoryLabel(matchedCat) : catRaw;
+        const finalNote = noteRaw || subRaw || finalCat;
+
+        state.transactions.unshift({
+          id: 'tx_sc_' + Date.now(),
+          date: getTodayStr(),
+          mode: mode,
+          targetId: targetId,
+          amount: amount,
+          installments: 1,
+          category: finalCat,
+          subItem: subRaw,
+          note: finalNote
+        });
+
+        persistState();
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        showToast('⚡ 捷徑已記帳：' + method + ' ' + fmtMoney(amount));
       }
 
       // ==================== 安全動態載入 Firebase SDK ====================
@@ -1743,6 +2005,9 @@
               if (remote.updatedAt && remote.updatedAt > (state.updatedAt || 0)) {
                 isApplyingCloud = true;
                 state = Object.assign(getEmptyStructure(), remote);
+                if (!Array.isArray(state.categories) || state.categories.length === 0) {
+                  state.categories = getDefaultCategories();
+                }
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                 renderAll();
                 isApplyingCloud = false;
@@ -1774,6 +2039,43 @@
           openModal('modal-settings');
         });
 
+        // 開啟「消費主類別與細項管理」視窗
+        function openCategoryManager() {
+          renderCategoryManagerModal();
+          openModal('modal-categories');
+        }
+        document.getElementById('btn-open-cat-manager-top').addEventListener('click', openCategoryManager);
+        document.getElementById('btn-inline-edit-cats').addEventListener('click', openCategoryManager);
+        document.getElementById('btn-open-cat-from-settings').addEventListener('click', function () {
+          closeModal('modal-settings');
+          openCategoryManager();
+        });
+
+        // 新增主類別表單
+        document.getElementById('form-add-main-cat').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const icon = (document.getElementById('input-new-cat-icon').value || '📌').trim();
+          const name = document.getElementById('input-new-cat-name').value.trim();
+          if (!name) return;
+          if (!state.categories) state.categories = [];
+          state.categories.push({
+            id: 'cat_' + Date.now(),
+            icon: icon,
+            name: name,
+            subItems: []
+          });
+          document.getElementById('input-new-cat-name').value = '';
+          persistState();
+          renderCategoryManagerModal();
+          refreshCategoryDropdown();
+          showToast('已新增主類別「' + name + '」');
+        });
+
+        // 切換主類別時刷新下方常用細項標籤
+        document.getElementById('select-quick-category').addEventListener('change', function () {
+          renderSubItemChips();
+        });
+
         // 首頁單列卡片快速跳轉
         document.getElementById('home-row-monthly').addEventListener('click', function () { switchTab('monthly'); });
         document.getElementById('home-row-goal').addEventListener('click', function () { switchTab('goal'); });
@@ -1785,7 +2087,7 @@
           });
         });
 
-        // 關閉所有彈窗（按鈕＋背景點擊）
+        // 關閉所有彈窗
         document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             closeModal(btn.getAttribute('data-close-modal'));
@@ -1870,10 +2172,23 @@
           const amount = parseFloat(document.getElementById('input-quick-amount').value);
           const date = document.getElementById('input-quick-date').value || getTodayStr();
           const category = mode === 'atm_withdraw' ? '🏧 資金移轉' : document.getElementById('select-quick-category').value;
-          const note = document.getElementById('input-quick-note').value.trim() || category;
+          const subItem = mode === 'atm_withdraw' ? '' : document.getElementById('input-quick-subitem').value.trim();
+          const noteRaw = document.getElementById('input-quick-note').value.trim();
+          const note = noteRaw || subItem || category;
           const installments = mode === 'card' ? parseInt(document.getElementById('select-quick-installments').value, 10) : 1;
 
           if (!amount || amount <= 0) return;
+
+          // 若勾選「存為常用細項」，自動加入該主類別的 subItems
+          if (subItem && mode !== 'income' && mode !== 'atm_withdraw' && document.getElementById('chk-save-subitem').checked) {
+            const catObj = (state.categories || []).find(function (c) { return getCategoryLabel(c) === category; });
+            if (catObj) {
+              if (!Array.isArray(catObj.subItems)) catObj.subItems = [];
+              if (catObj.subItems.indexOf(subItem) === -1) {
+                catObj.subItems.push(subItem);
+              }
+            }
+          }
 
           let targetId = 'cash';
           if (mode === 'card') {
@@ -1899,7 +2214,7 @@
               state.cashBalance += amount;
               showToast('手邊現金入帳 +' + fmtMoney(amount));
             } else {
-              const acc = state.accounts.find(function (a) { return a.id === targetId; });
+              const acc = state.accounts.find(function (x) { return x.id === targetId; });
               if (acc) acc.balance += amount;
               showToast((acc ? acc.name : '帳戶') + ' 入帳 +' + fmtMoney(amount));
             }
@@ -1913,12 +2228,15 @@
             amount: amount,
             installments: installments,
             category: category,
+            subItem: subItem,
             note: note
           });
 
           selectedReportMonth = date.slice(0, 7);
           document.getElementById('input-quick-amount').value = '';
+          document.getElementById('input-quick-subitem').value = '';
           document.getElementById('input-quick-note').value = '';
+          document.getElementById('chk-save-subitem').checked = false;
           persistState();
           renderAll();
         });
@@ -1941,6 +2259,106 @@
 
         // 動態元素事件委託
         document.addEventListener('click', function (e) {
+          // 點選常用細項快速填入輸入框
+          const pickSub = e.target.closest('[data-pick-sub]');
+          if (pickSub) {
+            const subInput = document.getElementById('input-quick-subitem');
+            if (subInput) {
+              subInput.value = pickSub.getAttribute('data-pick-sub');
+              subInput.focus();
+            }
+            return;
+          }
+
+          // 類別管理器：上下排序、改名、刪除、新增/刪除細項
+          const catUp = e.target.closest('[data-cat-up]');
+          if (catUp) {
+            const id = catUp.getAttribute('data-cat-up');
+            const idx = state.categories.findIndex(function (c) { return c.id === id; });
+            if (idx > 0) {
+              const tmp = state.categories[idx - 1];
+              state.categories[idx - 1] = state.categories[idx];
+              state.categories[idx] = tmp;
+              persistState();
+              renderCategoryManagerModal();
+              refreshCategoryDropdown();
+            }
+            return;
+          }
+          const catDown = e.target.closest('[data-cat-down]');
+          if (catDown) {
+            const id = catDown.getAttribute('data-cat-down');
+            const idx = state.categories.findIndex(function (c) { return c.id === id; });
+            if (idx !== -1 && idx < state.categories.length - 1) {
+              const tmp = state.categories[idx + 1];
+              state.categories[idx + 1] = state.categories[idx];
+              state.categories[idx] = tmp;
+              persistState();
+              renderCategoryManagerModal();
+              refreshCategoryDropdown();
+            }
+            return;
+          }
+          const catRename = e.target.closest('[data-cat-rename]');
+          if (catRename) {
+            const cat = state.categories.find(function (c) { return c.id === catRename.getAttribute('data-cat-rename'); });
+            if (cat) {
+              const nextName = window.prompt('修改主類別名稱：', cat.name);
+              if (nextName && nextName.trim()) {
+                cat.name = nextName.trim();
+                persistState();
+                renderCategoryManagerModal();
+                refreshCategoryDropdown();
+                showToast('已更新主類別名稱');
+              }
+            }
+            return;
+          }
+          const catDel = e.target.closest('[data-cat-del]');
+          if (catDel) {
+            if (state.categories.length <= 1) {
+              showToast('至少需保留一個主類別', true);
+              return;
+            }
+            const id = catDel.getAttribute('data-cat-del');
+            state.categories = state.categories.filter(function (c) { return c.id !== id; });
+            persistState();
+            renderCategoryManagerModal();
+            refreshCategoryDropdown();
+            showToast('已刪除主類別');
+            return;
+          }
+          const subAdd = e.target.closest('[data-sub-add]');
+          if (subAdd) {
+            const cat = state.categories.find(function (c) { return c.id === subAdd.getAttribute('data-sub-add'); });
+            if (cat) {
+              const newSub = window.prompt('在「' + cat.name + '」底下新增常用細項：');
+              if (newSub && newSub.trim()) {
+                if (!Array.isArray(cat.subItems)) cat.subItems = [];
+                if (cat.subItems.indexOf(newSub.trim()) === -1) {
+                  cat.subItems.push(newSub.trim());
+                  persistState();
+                  renderCategoryManagerModal();
+                  refreshCategoryDropdown();
+                  showToast('已新增細項「' + newSub.trim() + '」');
+                }
+              }
+            }
+            return;
+          }
+          const subDel = e.target.closest('[data-sub-del]');
+          if (subDel) {
+            const cat = state.categories.find(function (c) { return c.id === subDel.getAttribute('data-sub-del'); });
+            const sIdx = parseInt(subDel.getAttribute('data-sub-idx'), 10);
+            if (cat && Array.isArray(cat.subItems) && !isNaN(sIdx)) {
+              cat.subItems.splice(sIdx, 1);
+              persistState();
+              renderCategoryManagerModal();
+              refreshCategoryDropdown();
+            }
+            return;
+          }
+
           // 儲蓄專戶操作
           const editSav = e.target.closest('[data-edit-sav]');
           if (editSav) {
@@ -2192,7 +2610,9 @@
           clearArmed = false;
           self.textContent = '🧹 一鍵清空範例資料（歸零）';
           self.classList.replace('bg-rose-600', 'bg-amber-600');
+          const preservedCats = state.categories || getDefaultCategories();
           state = getEmptyStructure();
+          state.categories = preservedCats;
           persistState();
           renderAll();
           closeModal('modal-settings');
@@ -2226,6 +2646,9 @@
             try {
               const parsed = JSON.parse(ev.target.result);
               state = Object.assign(getEmptyStructure(), parsed);
+              if (!Array.isArray(state.categories) || state.categories.length === 0) {
+                state.categories = getDefaultCategories();
+              }
               persistState();
               renderAll();
               closeModal('modal-settings');
@@ -2264,6 +2687,7 @@
       }
 
       bindEvents();
+      processShortcutUrlParams();
       setFlowMode('card');
       renderAll();
 
