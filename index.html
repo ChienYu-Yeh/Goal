@@ -118,7 +118,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs space-y-2.5">
         <div data-jump-tab="report" class="cursor-pointer space-y-2">
           <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-            <span>📊 <span id="home-month-label">本月</span>收支快覽（現金支出＋當期應繳卡費）</span>
+            <span>📊 <span id="home-month-label">本月</span>收支快覽（本月現金＋本月應扣卡費）</span>
             <span class="text-blue-600">看圓餅報表 ↗</span>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center tabular-nums">
@@ -129,7 +129,7 @@
             <div class="bg-rose-50/80 rounded-xl p-2 border border-rose-100">
               <div class="text-[10px] font-bold text-rose-700">本月總支出</div>
               <div id="home-month-exp" class="text-sm sm:text-base font-extrabold text-rose-700 mt-0.5">$0</div>
-              <div id="home-month-exp-sub" class="text-[9px] font-semibold text-rose-600/90 mt-0.5 truncate">現金 $0 + 卡費 $0</div>
+              <div id="home-month-exp-sub" class="text-[9px] font-semibold text-rose-600/90 mt-0.5 truncate">現金 $0 + 本月扣卡費 $0</div>
             </div>
             <div class="bg-slate-100 rounded-xl p-2 border border-slate-200">
               <div class="text-[10px] font-bold text-slate-600">剩餘可動用</div>
@@ -144,7 +144,7 @@
             <span class="text-sm shrink-0">💳</span>
             <div class="min-w-0">
               <div class="text-xs font-extrabold text-amber-950 truncate">下個月（<span id="home-next-debit-month">下月</span>）預計扣款卡費</div>
-              <div id="home-next-debit-sub" class="text-[10px] text-amber-800 truncate">含已出帳與當期累積應繳卡費</div>
+              <div id="home-next-debit-sub" class="text-[10px] text-amber-800 truncate">下月自動扣款之信用卡帳單與分期</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -1094,34 +1094,32 @@
         return { stmtDate: stmtDate, dueDate: dueDate };
       }
 
-      function shiftDateStr(dateStr, deltaDays) {
-        const parts = dateStr.split('-').map(Number);
-        const d = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
-        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      }
+      // 取得某張信用卡「本月實際應扣款」與「下個月預計扣款」的金額（依各自帳單週期的扣款月份精準歸屬）
+      function getCardCalendarMonthDebits(card, curYm, nextYm) {
+        const curCycle = getCardCycleLineItems(card, 'current');
+        const nextCycle = getCardCycleLineItems(card, 'next');
 
-      function diffDaysFromToday(targetDateStr) {
-        const tParts = targetDateStr.split('-').map(Number);
-        const nParts = getTodayStr().split('-').map(Number);
-        const tMs = new Date(tParts[0], tParts[1] - 1, tParts[2]).getTime();
-        const nMs = new Date(nParts[0], nParts[1] - 1, nParts[2]).getTime();
-        return Math.round((tMs - nMs) / 86400000);
-      }
+        const curCycleDueYm = curCycle.effectiveDueDate ? curCycle.effectiveDueDate.slice(0, 7) : '';
+        const nextCycleDueYm = shiftDateStr(curCycle.effectiveDueDate, 30).slice(0, 7);
 
-      function getInstallmentMeta(tx) {
-        const totalTerms = Math.max(1, Number(tx.installmentTerms) || 1);
-        const paidTerms = Math.min(totalTerms, Math.max(0, Number(tx.paidTerms) || 0));
-        const remTerms = Math.max(0, totalTerms - paidTerms);
-        const perTerm = totalTerms > 1 ? Math.round(Number(tx.amount) / totalTerms) : Number(tx.amount);
-        const paidAmount = paidTerms >= totalTerms ? Number(tx.amount) : perTerm * paidTerms;
-        const remAmount = Math.max(0, Number(tx.amount) - paidAmount);
+        let curMonthDebit = 0;
+        let nextMonthDebit = 0;
+
+        if (curCycleDueYm === curYm) {
+          curMonthDebit += curCycle.totalDue;
+        } else if (curCycleDueYm === nextYm) {
+          nextMonthDebit += curCycle.totalDue;
+        }
+
+        if (nextCycleDueYm === curYm) {
+          curMonthDebit += nextCycle.totalDue;
+        } else if (nextCycleDueYm === nextYm) {
+          nextMonthDebit += nextCycle.totalDue;
+        }
+
         return {
-          totalTerms: totalTerms,
-          paidTerms: paidTerms,
-          remTerms: remTerms,
-          perTerm: perTerm,
-          paidAmount: paidAmount,
-          remAmount: remAmount
+          curMonthDebit: curMonthDebit,
+          nextMonthDebit: nextMonthDebit
         };
       }
 
@@ -1401,30 +1399,25 @@
         document.getElementById('home-month-label').textContent = curMonth;
         document.getElementById('home-next-debit-month').textContent = nextMonth;
 
-        // 1. 先計算各信用卡本期與下期應繳卡費，以及即將扣款的卡費總額（不重複計入單筆新刷卡）
+        // 1. 計算各信用卡「本月實際要扣款的卡費」與「下個月預計扣款的卡費」
         const cardSummaries = {};
-        let totalCurrentCycleCardsDue = 0;
+        let curMonthCardDebitTotal = 0;
         let nextMonthDebitTotal = 0;
         const nextMonthCardNames = [];
 
         state.cards.forEach(function (c) {
           const sum = getCardBillSummary(c);
           cardSummaries[c.id] = sum;
-          totalCurrentCycleCardsDue += sum.totalCurrent;
 
-          if (sum.effectiveDueDate && sum.effectiveDueDate.startsWith(nextMonth)) {
-            nextMonthDebitTotal += sum.totalCurrent;
-            if (sum.totalCurrent > 0) nextMonthCardNames.push(c.name);
-          } else {
-            const nextCycleDueMonth = shiftDateStr(sum.effectiveDueDate, 30).slice(0, 7);
-            if (nextCycleDueMonth === nextMonth) {
-              nextMonthDebitTotal += sum.totalNext;
-              if (sum.totalNext > 0) nextMonthCardNames.push(c.name);
-            }
+          const monthDebits = getCardCalendarMonthDebits(c, curMonth, nextMonth);
+          curMonthCardDebitTotal += monthDebits.curMonthDebit;
+          nextMonthDebitTotal += monthDebits.nextMonthDebit;
+          if (monthDebits.nextMonthDebit > 0) {
+            nextMonthCardNames.push(c.name);
           }
         });
 
-        // 2. 計算本月收入與本月「現金／帳戶直接支出」（排除刷卡消費，避免與當期應繳卡費重複計算）
+        // 2. 計算本月收入與本月「現金／帳戶直接支出」
         let curMonthIncome = 0;
         let curMonthCashOutflow = 0;
         (state.transactions || []).forEach(function (tx) {
@@ -1436,22 +1429,45 @@
           }
         });
 
-        // 本月總支出 ＝ 本月現金/帳戶直接支出 ＋ 當期即將扣款之信用卡帳單總額（若下月有排定扣款則採該筆，否則採本期應繳總額）
-        const activeCardBillForCashflow = nextMonthDebitTotal > 0 ? nextMonthDebitTotal : totalCurrentCycleCardsDue;
-        const realCashOutflowTotal = curMonthCashOutflow + activeCardBillForCashflow;
+        // 本月總支出 ＝ 本月現金/帳戶直接支出 ＋ 本月實際應扣款之信用卡帳單總額
+        const realCashOutflowTotal = curMonthCashOutflow + curMonthCardDebitTotal;
         const remainingDisposable = curMonthIncome - realCashOutflowTotal;
 
         document.getElementById('home-month-inc').textContent = fmtMoney(curMonthIncome);
         document.getElementById('home-month-exp').textContent = fmtMoney(realCashOutflowTotal);
-        document.getElementById('home-month-exp-sub').textContent = '現金 ' + fmtMoney(curMonthCashOutflow) + ' + 卡費 ' + fmtMoney(activeCardBillForCashflow);
+        document.getElementById('home-month-exp-sub').textContent = '現金 ' + fmtMoney(curMonthCashOutflow) + ' + 本月扣卡費 ' + fmtMoney(curMonthCardDebitTotal);
         const netEl = document.getElementById('home-month-net');
         netEl.textContent = fmtMoney(remainingDisposable);
         netEl.className = 'text-sm sm:text-base font-extrabold mt-0.5 ' + (remainingDisposable >= 0 ? 'text-emerald-700' : 'text-rose-700');
 
-        document.getElementById('home-next-debit-total').textContent = fmtMoney(activeCardBillForCashflow);
+        document.getElementById('home-next-debit-total').textContent = fmtMoney(nextMonthDebitTotal);
         document.getElementById('home-next-debit-sub').textContent = nextMonthCardNames.length > 0
           ? '扣款卡片：' + nextMonthCardNames.join('、') + '（含本期與分期）'
-          : (totalCurrentCycleCardsDue > 0 ? '本期各卡累積應繳卡費（含分期）' : '目前尚無排定於 ' + nextMonth + ' 自動扣款的卡費');
+          : '目前尚無排定於 ' + nextMonth + ' 自動扣款的卡費';
+
+        // ETF 進度條
+        const etfTotal = (state.etfHoldings || []).reduce(function (s, h) {
+          return s + (Number(h.shares) || 0) * (Number(h.price) || 0);
+        }, 0);
+        const goalTarget = (state.goalSettings && Number(state.goalSettings.targetAmount)) || 10000000;
+        const etfPct = goalTarget > 0 ? Math.min(100, Math.round((etfTotal / goalTarget) * 1000) / 10) : 0;
+        document.getElementById('home-etf-val').textContent = fmtMoney(etfTotal);
+        document.getElementById('home-etf-target').textContent = fmtMoney(goalTarget);
+        document.getElementById('home-etf-pct').textContent = etfPct + '%';
+        document.getElementById('home-etf-bar').style.width = etfPct + '%';
+
+        // 首頁銀行與現金卡片
+        document.getElementById('home-accounts-grid').innerHTML =
+          '<div data-edit-cash="1" class="cursor-pointer bg-amber-50/70 hover:bg-amber-100/70 rounded-xl p-3 border border-amber-200 transition">' +
+            '<div class="text-[11px] font-bold text-amber-800">💵 手邊現金</div>' +
+            '<div class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums mt-0.5">' + fmtMoney(state.cashBalance) + '</div>' +
+          '</div>' +
+          state.accounts.map(function (acc) {
+            return '<div data-edit-acc="' + acc.id + '" class="cursor-pointer bg-slate-50 hover:bg-slate-100 rounded-xl p-3 border border-slate-200 transition">' +
+              '<div class="text-[11px] font-bold text-slate-600 truncate">🏦 ' + escapeHtml(acc.name) + '</div>' +
+              '<div class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums mt-0.5">' + fmtMoney(acc.balance) + '</div>' +
+            '</div>';
+          }).join('');
 
         document.getElementById('savings-buckets-grid').innerHTML = (state.savingsBuckets || []).map(function (sav) {
           const spct = sav.target > 0 ? Math.min(100, Math.round((sav.balance / sav.target) * 100)) : 0;
