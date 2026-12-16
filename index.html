@@ -118,7 +118,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs space-y-2.5">
         <div data-jump-tab="report" class="cursor-pointer space-y-2">
           <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-            <span>📊 <span id="home-month-label">本月</span>收支快覽（含當月分期期金）</span>
+            <span>📊 <span id="home-month-label">本月</span>收支快覽（現金支出＋當期應繳卡費）</span>
             <span class="text-blue-600">看圓餅報表 ↗</span>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center tabular-nums">
@@ -129,9 +129,10 @@
             <div class="bg-rose-50/80 rounded-xl p-2 border border-rose-100">
               <div class="text-[10px] font-bold text-rose-700">本月總支出</div>
               <div id="home-month-exp" class="text-sm sm:text-base font-extrabold text-rose-700 mt-0.5">$0</div>
+              <div id="home-month-exp-sub" class="text-[9px] font-semibold text-rose-600/90 mt-0.5 truncate">現金 $0 + 卡費 $0</div>
             </div>
             <div class="bg-slate-100 rounded-xl p-2 border border-slate-200">
-              <div class="text-[10px] font-bold text-slate-600">本月結餘</div>
+              <div class="text-[10px] font-bold text-slate-600">剩餘可動用</div>
               <div id="home-month-net" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">$0</div>
             </div>
           </div>
@@ -1400,19 +1401,17 @@
         document.getElementById('home-month-label').textContent = curMonth;
         document.getElementById('home-next-debit-month').textContent = nextMonth;
 
-        // 首頁收支快覽也同步使用含當月分期期金的加總
-        const curMonthSummary = getMonthExpenseAndInstallmentSummary(curMonth);
-        document.getElementById('home-month-inc').textContent = fmtMoney(curMonthSummary.totalIncome);
-        document.getElementById('home-month-exp').textContent = fmtMoney(curMonthSummary.totalExpense);
-        document.getElementById('home-month-net').textContent = fmtMoney(curMonthSummary.totalIncome - curMonthSummary.totalExpense);
-
+        // 1. 先計算各信用卡本期與下期應繳卡費，以及即將扣款的卡費總額（不重複計入單筆新刷卡）
         const cardSummaries = {};
+        let totalCurrentCycleCardsDue = 0;
         let nextMonthDebitTotal = 0;
         const nextMonthCardNames = [];
 
         state.cards.forEach(function (c) {
           const sum = getCardBillSummary(c);
           cardSummaries[c.id] = sum;
+          totalCurrentCycleCardsDue += sum.totalCurrent;
+
           if (sum.effectiveDueDate && sum.effectiveDueDate.startsWith(nextMonth)) {
             nextMonthDebitTotal += sum.totalCurrent;
             if (sum.totalCurrent > 0) nextMonthCardNames.push(c.name);
@@ -1425,32 +1424,34 @@
           }
         });
 
-        document.getElementById('home-next-debit-total').textContent = fmtMoney(nextMonthDebitTotal);
+        // 2. 計算本月收入與本月「現金／帳戶直接支出」（排除刷卡消費，避免與當期應繳卡費重複計算）
+        let curMonthIncome = 0;
+        let curMonthCashOutflow = 0;
+        (state.transactions || []).forEach(function (tx) {
+          if (!tx.date || !tx.date.startsWith(curMonth)) return;
+          if (tx.mode === 'income') {
+            curMonthIncome += Number(tx.amount) || 0;
+          } else if (tx.mode === 'cash') {
+            curMonthCashOutflow += Number(tx.amount) || 0;
+          }
+        });
+
+        // 本月總支出 ＝ 本月現金/帳戶直接支出 ＋ 當期即將扣款之信用卡帳單總額（若下月有排定扣款則採該筆，否則採本期應繳總額）
+        const activeCardBillForCashflow = nextMonthDebitTotal > 0 ? nextMonthDebitTotal : totalCurrentCycleCardsDue;
+        const realCashOutflowTotal = curMonthCashOutflow + activeCardBillForCashflow;
+        const remainingDisposable = curMonthIncome - realCashOutflowTotal;
+
+        document.getElementById('home-month-inc').textContent = fmtMoney(curMonthIncome);
+        document.getElementById('home-month-exp').textContent = fmtMoney(realCashOutflowTotal);
+        document.getElementById('home-month-exp-sub').textContent = '現金 ' + fmtMoney(curMonthCashOutflow) + ' + 卡費 ' + fmtMoney(activeCardBillForCashflow);
+        const netEl = document.getElementById('home-month-net');
+        netEl.textContent = fmtMoney(remainingDisposable);
+        netEl.className = 'text-sm sm:text-base font-extrabold mt-0.5 ' + (remainingDisposable >= 0 ? 'text-emerald-700' : 'text-rose-700');
+
+        document.getElementById('home-next-debit-total').textContent = fmtMoney(activeCardBillForCashflow);
         document.getElementById('home-next-debit-sub').textContent = nextMonthCardNames.length > 0
           ? '扣款卡片：' + nextMonthCardNames.join('、') + '（含本期與分期）'
-          : '目前尚無排定於 ' + nextMonth + ' 自動扣款的卡費';
-
-        const etfTotal = (state.etfHoldings || []).reduce(function (s, h) {
-          return s + (Number(h.shares) || 0) * (Number(h.price) || 0);
-        }, 0);
-        const targetGoal = Math.max(1, Number(state.goalSettings && state.goalSettings.targetAmount) || 10000000);
-        const pct = Math.min(100, Math.round((etfTotal / targetGoal) * 1000) / 10);
-        document.getElementById('home-etf-val').textContent = fmtMoney(etfTotal);
-        document.getElementById('home-etf-target').textContent = fmtMoney(targetGoal);
-        document.getElementById('home-etf-pct').textContent = pct + '%';
-        document.getElementById('home-etf-bar').style.width = pct + '%';
-
-        const homeAccHtml = '<div data-edit-cash="1" class="cursor-pointer bg-amber-50/70 hover:bg-amber-100/70 rounded-xl p-3 border border-amber-200 transition">' +
-          '<div class="text-[11px] font-bold text-amber-800">💵 手邊現金</div>' +
-          '<div class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums mt-0.5">' + fmtMoney(state.cashBalance) + '</div>' +
-        '</div>' +
-        state.accounts.map(function (acc) {
-          return '<div data-edit-acc="' + acc.id + '" class="cursor-pointer bg-slate-50 hover:bg-slate-100 rounded-xl p-3 border border-slate-200 transition">' +
-            '<div class="text-[11px] font-bold text-slate-600">🏦 ' + escapeHtml(acc.name) + '</div>' +
-            '<div class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums mt-0.5">' + fmtMoney(acc.balance) + '</div>' +
-          '</div>';
-        }).join('');
-        document.getElementById('home-accounts-grid').innerHTML = homeAccHtml;
+          : (totalCurrentCycleCardsDue > 0 ? '本期各卡累積應繳卡費（含分期）' : '目前尚無排定於 ' + nextMonth + ' 自動扣款的卡費');
 
         document.getElementById('savings-buckets-grid').innerHTML = (state.savingsBuckets || []).map(function (sav) {
           const spct = sav.target > 0 ? Math.min(100, Math.round((sav.balance / sav.target) * 100)) : 0;
