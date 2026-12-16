@@ -28,6 +28,34 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    input[type="range"].goal-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"].goal-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 3px solid #fbbf24;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+    input[type="range"].goal-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 3px solid #fbbf24;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
   </style>
 </head>
 <body class="pb-24 sm:pb-12">
@@ -394,6 +422,7 @@
           <p class="text-xs text-slate-500">調整目標金額、每月定期定額與預期年化報酬率，模擬複利成長曲線</p>
         </div>
 
+        <!-- 上方三個輸入值區塊（維持原樣不動） -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">退休目標金額 (NT$)</label>
@@ -409,7 +438,59 @@
           </div>
         </div>
 
+        <!-- 四張關鍵里程碑摘要卡片 -->
         <div id="goal-projection-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+        <!-- 可滑動／觸控調整的複利成長曲線圖 -->
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>📈</span>
+                <span>複利資產成長曲線（可左右滑動檢視各年明細）</span>
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">手指直接拖曳下方曲線圖或拉動年份滑桿，即時試算累積資產與複利收益</p>
+            </div>
+            <div class="flex items-center gap-3 text-[10px] font-bold shrink-0">
+              <span class="inline-flex items-center gap-1 text-blue-700"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>預估總資產</span>
+              <span class="inline-flex items-center gap-1 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>累積投入本金</span>
+              <span class="inline-flex items-center gap-1 text-amber-700"><span class="w-3 border-t-2 border-dashed border-amber-500"></span>目標線</span>
+            </div>
+          </div>
+
+          <!-- 選定年份即時數據儀表板 -->
+          <div class="bg-white rounded-xl border border-slate-200 p-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums shadow-2xs">
+            <div>
+              <div class="text-[10px] font-bold text-slate-500">檢視時間點</div>
+              <div class="text-sm sm:text-base font-black text-slate-900 mt-0.5">第 <span id="goal-readout-year">10</span> 年 <span id="goal-readout-cal-year" class="text-[11px] font-semibold text-slate-400"></span></div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-blue-700">預估總資產</div>
+              <div id="goal-readout-total" class="text-sm sm:text-base font-extrabold text-blue-700 mt-0.5">$0</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-slate-500">累積投入本金</div>
+              <div id="goal-readout-principal" class="text-sm sm:text-base font-extrabold text-slate-700 mt-0.5">$0</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-emerald-700">複利滾存收益</div>
+              <div id="goal-readout-interest" class="text-sm sm:text-base font-extrabold text-emerald-600 mt-0.5">+$0</div>
+            </div>
+          </div>
+
+          <!-- 互動 SVG 曲線圖容器 -->
+          <div id="goal-chart-container" class="relative w-full bg-white rounded-xl border border-slate-200 p-2 select-none touch-none overflow-hidden">
+            <svg id="goal-growth-svg" viewBox="0 0 640 260" class="w-full h-56 sm:h-64 block cursor-ew-resize"></svg>
+          </div>
+
+          <!-- 年份滑桿控制列 -->
+          <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center gap-3">
+            <span class="text-[11px] font-extrabold text-slate-500 shrink-0">1年</span>
+            <input type="range" id="input-goal-year-slider" min="1" max="35" value="10" class="goal-slider w-full" />
+            <span class="text-[11px] font-extrabold text-slate-500 shrink-0">35年</span>
+            <span id="goal-slider-badge" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-xs font-extrabold tabular-nums shrink-0">第 10 年</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -572,7 +653,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 2：🎛️ 全站選單與清單總管（銀行/信用卡/類別細項/分期期數/儲蓄專戶） ==================== -->
+  <!-- ==================== 彈窗 2：🎛️ 全站選單與清單總管 ==================== -->
   <div id="modal-selection-manager" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
@@ -580,7 +661,6 @@
         <button type="button" data-close-modal="modal-selection-manager" class="cursor-pointer px-3 py-1 rounded-full bg-slate-800 text-xs font-bold">✕ 完成</button>
       </div>
 
-      <!-- 總管子分頁切換 -->
       <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
         <button type="button" data-mgr-tab="accounts" class="mgr-tab-btn cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0">🏦 銀行帳戶</button>
         <button type="button" data-mgr-tab="cards" class="mgr-tab-btn cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 shrink-0">💳 信用卡</button>
@@ -718,6 +798,13 @@
         return '$' + n.toLocaleString('en-US');
       }
 
+      function fmtCompactMoney(num) {
+        const n = Math.round(Number(num) || 0);
+        if (n >= 100000000) return (Math.round(n / 1000000) / 100) + '億';
+        if (n >= 10000) return Math.round(n / 10000).toLocaleString('en-US') + '萬';
+        return '$' + n.toLocaleString('en-US');
+      }
+
       function escapeHtml(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -781,8 +868,9 @@
       let activeTab = 'home';
       let currentEntryMode = 'card';
       let installmentFilter = 'ACTIVE';
-      let statementDrilldown = null; // { scope: 'account'|'card', id: string, cycle: 'current'|'next' }
+      let statementDrilldown = null;
       let activeManagerTab = 'accounts';
+      let goalSelectedYear = 10;
       let clearConfirmTimer = null;
       let clearConfirmArmed = false;
       let db = null;
@@ -1048,7 +1136,6 @@
       }
 
       function renderEntrySelectors() {
-        // 1. 信用卡下拉選單
         const cardSel = document.getElementById('select-entry-card');
         const prevCard = cardSel.value;
         cardSel.innerHTML = state.cards.map(function (c) {
@@ -1059,7 +1146,6 @@
           cardSel.value = prevCard;
         }
 
-        // 2. 分期期數動態下拉選單
         const instSel = document.getElementById('select-entry-installment');
         const prevInst = instSel.value;
         const presets = (state.installmentPresets || [3, 6, 12, 18, 24, 36]).slice().sort(function (a, b) { return a - b; });
@@ -1070,7 +1156,6 @@
           '<option value="custom">✏️ 自訂期數...</option>';
         if (prevInst) instSel.value = prevInst;
 
-        // 3. 現金與銀行帳戶下拉選單
         const accSel = document.getElementById('select-entry-account');
         const prevAcc = accSel.value;
         accSel.innerHTML = '<option value="cash">💵 手邊現金（餘額 ' + fmtMoney(state.cashBalance) + '）</option>' +
@@ -1079,7 +1164,6 @@
           }).join('');
         if (prevAcc) accSel.value = prevAcc;
 
-        // 4. 消費類別下拉選單
         const catSel = document.getElementById('select-entry-category');
         const prevCat = catSel.value;
         catSel.innerHTML = state.categories.map(function (cat) {
@@ -1108,7 +1192,6 @@
         const curMonth = getCurrentMonthStr();
         document.getElementById('home-month-label').textContent = curMonth;
 
-        // 1. 本月收支快覽
         let mInc = 0;
         let mExp = 0;
         (state.transactions || []).forEach(function (tx) {
@@ -1121,7 +1204,6 @@
         document.getElementById('home-month-exp').textContent = fmtMoney(mExp);
         document.getElementById('home-month-net').textContent = fmtMoney(mInc - mExp);
 
-        // 2. ETF 退休進度條
         const etfTotal = (state.etfHoldings || []).reduce(function (s, h) {
           return s + (Number(h.shares) || 0) * (Number(h.price) || 0);
         }, 0);
@@ -1132,7 +1214,6 @@
         document.getElementById('home-etf-pct').textContent = pct + '%';
         document.getElementById('home-etf-bar').style.width = pct + '%';
 
-        // 3. 首頁銀行帳戶與儲蓄專戶
         const homeAccHtml = '<div data-edit-cash="1" class="cursor-pointer bg-amber-50/70 hover:bg-amber-100/70 rounded-xl p-3 border border-amber-200 transition">' +
           '<div class="text-[11px] font-bold text-amber-800">💵 手邊現金</div>' +
           '<div class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums mt-0.5">' + fmtMoney(state.cashBalance) + '</div>' +
@@ -1167,13 +1248,11 @@
           '</div>';
         }).join('') || '<div class="text-xs text-slate-400 col-span-2 py-2">尚無儲蓄專戶，可點右上角新增</div>';
 
-        // 4. 預先計算各卡帳單彙總
         const cardSummaries = {};
         state.cards.forEach(function (c) {
           cardSummaries[c.id] = getCardBillSummary(c);
         });
 
-        // 5. 扣款帳戶列表
         document.getElementById('accounts-list-grid').innerHTML = state.accounts.map(function (acc) {
           const linked = state.cards.filter(function (c) { return c.accountId === acc.id; });
           const due = linked.reduce(function (s, c) { return s + cardSummaries[c.id].totalCurrent; }, 0);
@@ -1216,7 +1295,6 @@
           );
         }).join('');
 
-        // 6. 信用卡列表
         document.getElementById('cards-list-grid').innerHTML = state.cards.map(function (card) {
           const sum = cardSummaries[card.id];
           const accObj = state.accounts.find(function (a) { return a.id === card.accountId; });
@@ -1296,10 +1374,8 @@
           );
         }).join('');
 
-        // 7. 分期付款進度總覽
         renderInstallmentsSection();
 
-        // 8. 全部流水明細
         const filterMode = document.getElementById('filter-history-mode').value;
         const searchKey = (document.getElementById('input-history-search').value || '').trim().toLowerCase();
         const drillBanner = document.getElementById('statement-drilldown-banner');
@@ -1634,6 +1710,7 @@
         }).join('') || '<div class="text-xs text-slate-400 col-span-2 py-4 text-center">尚無 ETF 庫存紀錄</div>';
       }
 
+      // ==================== 🎯 goal 複利試算與可滑動 SVG 曲線圖 ====================
       function renderGoalSection() {
         const gs = state.goalSettings || { targetAmount: 10000000, monthlyContribution: 15000, annualReturnRate: 7 };
         const tInp = document.getElementById('input-goal-target');
@@ -1650,12 +1727,22 @@
         const pmt = Number(gs.monthlyContribution) || 0;
         const target = Math.max(1, Number(gs.targetAmount) || 10000000);
 
-        function projectYears(yrs) {
-          let bal = startVal;
-          for (let i = 0; i < yrs * 12; i++) {
+        const maxYears = 35;
+        const series = [];
+        let bal = startVal;
+        let principal = startVal;
+        series.push({ year: 0, total: Math.round(bal), principal: Math.round(principal) });
+
+        for (let y = 1; y <= maxYears; y++) {
+          for (let m = 0; m < 12; m++) {
             bal = bal * (1 + monthlyRate) + pmt;
+            principal += pmt;
           }
-          return Math.round(bal);
+          series.push({
+            year: y,
+            total: Math.round(bal),
+            principal: Math.round(principal)
+          });
         }
 
         let yearsToGoal = '30+';
@@ -1670,10 +1757,150 @@
 
         document.getElementById('goal-projection-summary').innerHTML =
           '<div class="bg-amber-50 rounded-xl p-3 border border-amber-200 tabular-nums"><div class="text-[10px] font-bold text-amber-800">預估達標時間</div><div class="text-base font-black text-amber-900 mt-0.5">' + yearsToGoal + '</div></div>' +
-          '<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 tabular-nums"><div class="text-[10px] font-bold text-slate-500">5 年後預估</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">' + fmtMoney(projectYears(5)) + '</div></div>' +
-          '<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 tabular-nums"><div class="text-[10px] font-bold text-slate-500">10 年後預估</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">' + fmtMoney(projectYears(10)) + '</div></div>' +
-          '<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 tabular-nums"><div class="text-[10px] font-bold text-slate-500">20 年後預估</div><div class="text-sm font-extrabold text-emerald-700 mt-0.5">' + fmtMoney(projectYears(20)) + '</div></div>';
+          '<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 tabular-nums"><div class="text-[10px] font-bold text-slate-500">5 年後預估</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">' + fmtMoney(series[5].total) + '</div></div>' +
+          '<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 tabular-nums"><div class="text-[10px] font-bold text-slate-500">10 年後預估</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">' + fmtMoney(series[10].total) + '</div></div>' +
+          '<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 tabular-nums"><div class="text-[10px] font-bold text-slate-500">20 年後預估</div><div class="text-sm font-extrabold text-emerald-700 mt-0.5">' + fmtMoney(series[20].total) + '</div></div>';
+
+        // 更新選定年份的即時數值卡片
+        goalSelectedYear = Math.min(maxYears, Math.max(1, Number(goalSelectedYear) || 10));
+        const slider = document.getElementById('input-goal-year-slider');
+        if (slider) slider.value = goalSelectedYear;
+        const currentYearNum = new Date().getFullYear();
+        const pt = series[goalSelectedYear];
+        const interestEarned = Math.max(0, pt.total - pt.principal);
+        const goalPct = Math.round((pt.total / target) * 1000) / 10;
+
+        document.getElementById('goal-readout-year').textContent = goalSelectedYear;
+        document.getElementById('goal-readout-cal-year').textContent = '(' + (currentYearNum + goalSelectedYear) + '年・達成率 ' + goalPct + '%)';
+        document.getElementById('goal-readout-total').textContent = fmtMoney(pt.total);
+        document.getElementById('goal-readout-principal').textContent = fmtMoney(pt.principal);
+        document.getElementById('goal-readout-interest').textContent = '+' + fmtMoney(interestEarned);
+        document.getElementById('goal-slider-badge').textContent = '第 ' + goalSelectedYear + ' 年';
+
+        // 繪製互動 SVG 成長曲線圖
+        const svg = document.getElementById('goal-growth-svg');
+        const W = 640;
+        const H = 260;
+        const padL = 62;
+        const padR = 20;
+        const padT = 22;
+        const padB = 34;
+        const chartW = W - padL - padR;
+        const chartH = H - padT - padB;
+
+        const maxVal = Math.max(series[maxYears].total, target * 1.08, 100000);
+        function getX(yr) {
+          return padL + (yr / maxYears) * chartW;
+        }
+        function getY(val) {
+          return padT + chartH - (Math.min(maxVal, Math.max(0, val)) / maxVal) * chartH;
+        }
+
+        // Y 軸刻度格線
+        let gridHtml = '';
+        const yTicks = 4;
+        for (let i = 0; i <= yTicks; i++) {
+          const val = (maxVal / yTicks) * i;
+          const yPos = getY(val);
+          gridHtml += '<line x1="' + padL + '" y1="' + yPos.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPos.toFixed(1) + '" stroke="#f1f5f9" stroke-width="1" />' +
+            '<text x="' + (padL - 8) + '" y="' + (yPos + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="#94a3b8" font-weight="600">' + fmtCompactMoney(val) + '</text>';
+        }
+
+        // X 軸年份刻度
+        [0, 5, 10, 15, 20, 25, 30, 35].forEach(function (yr) {
+          const xPos = getX(yr);
+          gridHtml += '<text x="' + xPos.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="#94a3b8" font-weight="700">' + yr + '年</text>';
+        });
+
+        // 目標水平虛線
+        const targetY = getY(target);
+        const targetLineHtml = target <= maxVal
+          ? '<line x1="' + padL + '" y1="' + targetY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + targetY.toFixed(1) + '" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4" />' +
+            '<text x="' + (W - padR - 4) + '" y="' + (targetY - 5).toFixed(1) + '" text-anchor="end" font-size="10" fill="#d97706" font-weight="800">目標 ' + fmtCompactMoney(target) + '</text>'
+          : '';
+
+        // 總資產曲線與漸層面積
+        const totalPoints = series.map(function (p) {
+          return getX(p.year).toFixed(1) + ',' + getY(p.total).toFixed(1);
+        }).join(' ');
+        const areaPoints = getX(0).toFixed(1) + ',' + getY(0).toFixed(1) + ' ' + totalPoints + ' ' + getX(maxYears).toFixed(1) + ',' + getY(0).toFixed(1);
+
+        // 本金曲線
+        const principalPoints = series.map(function (p) {
+          return getX(p.year).toFixed(1) + ',' + getY(p.principal).toFixed(1);
+        }).join(' ');
+
+        // 選定年份游標與節點
+        const selX = getX(goalSelectedYear);
+        const selTotalY = getY(pt.total);
+        const selPrinY = getY(pt.principal);
+
+        svg.innerHTML =
+          '<defs>' +
+            '<linearGradient id="goalAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#2563eb" stop-opacity="0.28" />' +
+              '<stop offset="100%" stop-color="#2563eb" stop-opacity="0.02" />' +
+            '</linearGradient>' +
+          '</defs>' +
+          gridHtml +
+          targetLineHtml +
+          '<polygon points="' + areaPoints + '" fill="url(#goalAreaGrad)" />' +
+          '<polyline points="' + principalPoints + '" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3" />' +
+          '<polyline points="' + totalPoints + '" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />' +
+          '<line x1="' + selX.toFixed(1) + '" y1="' + padT + '" x2="' + selX.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3 3" />' +
+          '<circle cx="' + selX.toFixed(1) + '" cy="' + selPrinY.toFixed(1) + '" r="4.5" fill="#64748b" stroke="#ffffff" stroke-width="2" />' +
+          '<circle cx="' + selX.toFixed(1) + '" cy="' + selTotalY.toFixed(1) + '" r="7" fill="#0f172a" stroke="#fbbf24" stroke-width="3" />';
       }
+
+      // 互動拖曳與滑桿監聽（目標試算曲線）
+      function updateGoalYearFromClientX(clientX) {
+        const svg = document.getElementById('goal-growth-svg');
+        if (!svg) return;
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
+        const relX = ((clientX - rect.left) / rect.width) * 640;
+        const padL = 62;
+        const padR = 20;
+        const chartW = 640 - padL - padR;
+        const ratio = Math.min(1, Math.max(0, (relX - padL) / chartW));
+        const yr = Math.min(35, Math.max(1, Math.round(ratio * 35)));
+        if (yr !== goalSelectedYear) {
+          goalSelectedYear = yr;
+          renderGoalSection();
+        }
+      }
+
+      const goalSvgEl = document.getElementById('goal-growth-svg');
+      let isDraggingGoalChart = false;
+      goalSvgEl.addEventListener('mousedown', function (e) {
+        isDraggingGoalChart = true;
+        updateGoalYearFromClientX(e.clientX);
+      });
+      window.addEventListener('mousemove', function (e) {
+        if (isDraggingGoalChart) updateGoalYearFromClientX(e.clientX);
+      });
+      window.addEventListener('mouseup', function () {
+        isDraggingGoalChart = false;
+      });
+      goalSvgEl.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches[0]) {
+          isDraggingGoalChart = true;
+          updateGoalYearFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      goalSvgEl.addEventListener('touchmove', function (e) {
+        if (isDraggingGoalChart && e.touches && e.touches[0]) {
+          updateGoalYearFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      goalSvgEl.addEventListener('touchend', function () {
+        isDraggingGoalChart = false;
+      });
+
+      document.getElementById('input-goal-year-slider').addEventListener('input', function () {
+        goalSelectedYear = Number(this.value) || 10;
+        renderGoalSection();
+      });
 
       // ==================== 全站選單與清單總管渲染 ====================
       function openSelectionManager(tabName) {
@@ -1830,7 +2057,6 @@
         }
       }
 
-      // 通用小輸入彈窗（取代 window.prompt）
       let genericConfirmCallback = null;
       function openGenericModal(title, desc, fieldsHtml, onConfirm) {
         document.getElementById('generic-modal-title').textContent = title;
@@ -1845,7 +2071,6 @@
         document.getElementById('modal-generic-input').classList.add('hidden');
       });
 
-      // 初始化 Firebase 雲端同步
       function initFirebaseFromStorage() {
         const rawCfg = (localStorage.getItem(FB_CFG_STORAGE_KEY) || '').trim();
         const syncId = (localStorage.getItem(FB_SYNC_ID_KEY) || 'chienyu_finance_vault').trim();
@@ -1960,7 +2185,6 @@
         }
       }
 
-      // 初始日期與事件綁定
       document.getElementById('input-entry-date').value = getTodayStr();
       document.getElementById('input-report-month').value = getCurrentMonthStr();
 
@@ -2179,7 +2403,6 @@
         reader.readAsText(file);
       });
 
-      // 信用卡編輯視窗內的「直接輸入新銀行」連動
       document.getElementById('edit-card-account-id').addEventListener('change', function () {
         const inp = document.getElementById('edit-card-new-bank-name');
         inp.classList.toggle('hidden', this.value !== '__NEW__');
@@ -2280,7 +2503,6 @@
       document.getElementById('btn-add-account').addEventListener('click', promptAddBankAccount);
       document.getElementById('btn-home-add-account').addEventListener('click', promptAddBankAccount);
 
-      // 新增信用卡（支援直接輸入新銀行名稱並自動建立）
       document.getElementById('btn-add-card').addEventListener('click', function () {
         const accOpts = state.accounts.map(function (a) {
           return '<option value="' + a.id + '">' + escapeHtml(a.name) + '</option>';
@@ -2371,7 +2593,6 @@
         );
       });
 
-      // 全域動態元素事件委託
       document.addEventListener('change', function (e) {
         if (e.target && e.target.id === 'mgr-new-card-acc') {
           const inp = document.getElementById('mgr-new-card-custom-bank');
@@ -2383,7 +2604,6 @@
       });
 
       document.addEventListener('click', function (e) {
-        // 開啟全站選單總管
         const openMgrBtn = e.target.closest('[data-open-manager]');
         if (openMgrBtn) {
           document.getElementById('modal-settings').classList.add('hidden');
@@ -2391,7 +2611,6 @@
           return;
         }
 
-        // 切換選單總管子分頁
         const mgrTabBtn = e.target.closest('[data-mgr-tab]');
         if (mgrTabBtn) {
           activeManagerTab = mgrTabBtn.getAttribute('data-mgr-tab');
@@ -2399,7 +2618,6 @@
           return;
         }
 
-        // 總管內：新增銀行帳戶
         if (e.target.closest('#btn-mgr-add-acc')) {
           const name = (document.getElementById('mgr-new-acc-name').value || '').trim();
           if (!name) return;
@@ -2413,7 +2631,6 @@
           return;
         }
 
-        // 總管內：新增信用卡（含直接輸入新銀行）
         if (e.target.closest('#btn-mgr-add-card')) {
           const name = (document.getElementById('mgr-new-card-name').value || '').trim();
           if (!name) {
@@ -2448,7 +2665,6 @@
           return;
         }
 
-        // 總管內：新增類別
         if (e.target.closest('#btn-add-category')) {
           const emoji = (document.getElementById('input-new-cat-emoji').value || '📌').trim();
           const name = (document.getElementById('input-new-cat-name').value || '').trim();
@@ -2461,7 +2677,6 @@
           return;
         }
 
-        // 總管內：新增常用分期期數
         if (e.target.closest('#btn-mgr-add-inst')) {
           const n = Math.floor(Number(document.getElementById('mgr-new-inst-term').value));
           if (!n || n < 2 || n > 120) {
@@ -2479,7 +2694,6 @@
           return;
         }
 
-        // 總管內：移除常用分期期數
         const delPresetBtn = e.target.closest('[data-del-inst-preset]');
         if (delPresetBtn) {
           const n = Number(delPresetBtn.getAttribute('data-del-inst-preset'));
@@ -2490,7 +2704,6 @@
           return;
         }
 
-        // 總管內：新增／編輯儲蓄專戶
         if (e.target.closest('#btn-mgr-add-sav')) {
           const name = (document.getElementById('mgr-sav-name').value || '').trim();
           if (!name) return;
@@ -2528,7 +2741,6 @@
           return;
         }
 
-        // 銀行改名
         const renameAccBtn = e.target.closest('[data-rename-acc]');
         if (renameAccBtn) {
           const acc = state.accounts.find(function (a) { return a.id === renameAccBtn.getAttribute('data-rename-acc'); });
@@ -2549,7 +2761,6 @@
           return;
         }
 
-        // 點擊扣款帳戶的「本期應繳」或「下期未出帳」直接跳轉至明細核對
         const drillAccBtn = e.target.closest('[data-drill-acc]');
         if (drillAccBtn) {
           statementDrilldown = {
@@ -2562,7 +2773,6 @@
           return;
         }
 
-        // 點擊單張信用卡的「本期應繳」或「下期未出帳」直接跳轉至明細核對
         const drillCardBtn = e.target.closest('[data-drill-card]');
         if (drillCardBtn) {
           statementDrilldown = {
@@ -2575,7 +2785,6 @@
           return;
         }
 
-        // 明細頁帳單核對橫幅內的「本期應繳 / 下期未出帳」切換按鈕
         const drillCycleBtn = e.target.closest('[data-drilldown-cycle]');
         if (drillCycleBtn && statementDrilldown) {
           statementDrilldown.cycle = drillCycleBtn.getAttribute('data-drilldown-cycle') || 'current';
@@ -2583,14 +2792,12 @@
           return;
         }
 
-        // 點擊常用細項標籤
         const subChip = e.target.closest('[data-pick-subitem]');
         if (subChip) {
           document.getElementById('input-entry-subitem').value = subChip.getAttribute('data-pick-subitem');
           return;
         }
 
-        // 修改現金餘額
         if (e.target.closest('[data-edit-cash]')) {
           openGenericModal('💵 修改手邊現金餘額', '輸入目前錢包與手邊現金總額',
             '<input id="gm-val" type="number" value="' + state.cashBalance + '" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold" />',
@@ -2605,7 +2812,6 @@
           return;
         }
 
-        // 修改銀行帳戶餘額
         const editAcc = e.target.closest('[data-edit-acc]');
         if (editAcc) {
           const acc = state.accounts.find(function (a) { return a.id === editAcc.getAttribute('data-edit-acc'); });
@@ -2624,7 +2830,6 @@
           return;
         }
 
-        // 儲蓄專戶存入／提領
         const savDelta = e.target.closest('[data-sav-delta]');
         if (savDelta) {
           const sav = state.savingsBuckets.find(function (s) { return s.id === savDelta.getAttribute('data-sav-delta'); });
@@ -2643,7 +2848,6 @@
           return;
         }
 
-        // 信用卡結帳／扣款日快捷 ±1 天微調
         const shiftBtn = e.target.closest('[data-quick-shift-card]');
         if (shiftBtn) {
           const card = state.cards.find(function (c) { return c.id === shiftBtn.getAttribute('data-quick-shift-card'); });
@@ -2663,7 +2867,6 @@
           return;
         }
 
-        // 打開信用卡完整編輯視窗（卡名、銀行、日期）
         const editCardDatesBtn = e.target.closest('[data-edit-card-dates]');
         if (editCardDatesBtn) {
           const card = state.cards.find(function (c) { return c.id === editCardDatesBtn.getAttribute('data-edit-card-dates'); });
@@ -2686,7 +2889,6 @@
           return;
         }
 
-        // 修改信用卡基礎帳單金額
         const editCurBase = e.target.closest('[data-edit-card-cur]');
         if (editCurBase) {
           const card = state.cards.find(function (c) { return c.id === editCurBase.getAttribute('data-edit-card-cur'); });
@@ -2717,7 +2919,6 @@
           return;
         }
 
-        // 分期篩選、+1期已繳、打開分期編輯視窗
         const instFilterBtn = e.target.closest('[data-inst-filter]');
         if (instFilterBtn) {
           installmentFilter = instFilterBtn.getAttribute('data-inst-filter');
@@ -2759,7 +2960,6 @@
           return;
         }
 
-        // 類別管理操作
         const catMoveBtn = e.target.closest('[data-cat-move]');
         if (catMoveBtn) {
           const cid = catMoveBtn.getAttribute('data-cat-move');
@@ -2842,7 +3042,6 @@
           return;
         }
 
-        // 編輯 ETF 庫存與各類刪除
         const editEtfBtn = e.target.closest('[data-edit-etf]');
         if (editEtfBtn) {
           const etf = state.etfHoldings.find(function (h) { return h.id === editEtfBtn.getAttribute('data-edit-etf'); });
@@ -2924,7 +3123,6 @@
         }
       });
 
-      // 啟動初始化
       renderEntrySelectors();
       renderAll();
       initFirebaseFromStorage();
