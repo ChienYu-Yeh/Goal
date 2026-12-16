@@ -108,24 +108,41 @@
 
     <!-- ==================== 分頁 1：🏠 首頁 ==================== -->
     <section id="tab-home" class="tab-panel space-y-4">
-      <!-- 第一列：本月收支與結餘精簡列 -->
-      <div data-jump-tab="report" class="cursor-pointer bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs hover:border-slate-300 transition">
-        <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-2">
-          <span>📊 <span id="home-month-label">本月</span>收支快覽</span>
-          <span class="text-blue-600">看圓餅報表 ↗</span>
+      <!-- 第一列：本月收支與下個月扣款卡費快覽 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs space-y-2.5">
+        <div data-jump-tab="report" class="cursor-pointer space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+            <span>📊 <span id="home-month-label">本月</span>收支快覽</span>
+            <span class="text-blue-600">看圓餅報表 ↗</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center tabular-nums">
+            <div class="bg-emerald-50/80 rounded-xl p-2 border border-emerald-100">
+              <div class="text-[10px] font-bold text-emerald-700">本月收入</div>
+              <div id="home-month-inc" class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5">$0</div>
+            </div>
+            <div class="bg-rose-50/80 rounded-xl p-2 border border-rose-100">
+              <div class="text-[10px] font-bold text-rose-700">本月支出</div>
+              <div id="home-month-exp" class="text-sm sm:text-base font-extrabold text-rose-700 mt-0.5">$0</div>
+            </div>
+            <div class="bg-slate-100 rounded-xl p-2 border border-slate-200">
+              <div class="text-[10px] font-bold text-slate-600">本月結餘</div>
+              <div id="home-month-net" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">$0</div>
+            </div>
+          </div>
         </div>
-        <div class="grid grid-cols-3 gap-2 text-center tabular-nums">
-          <div class="bg-emerald-50/80 rounded-xl p-2 border border-emerald-100">
-            <div class="text-[10px] font-bold text-emerald-700">本月收入</div>
-            <div id="home-month-inc" class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5">$0</div>
+
+        <!-- 下個月扣款卡費提醒列 -->
+        <div data-jump-tab="cards" class="cursor-pointer bg-amber-50/90 hover:bg-amber-100/80 rounded-xl px-3 py-2.5 border border-amber-200/90 flex items-center justify-between gap-2 transition tabular-nums">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm shrink-0">💳</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-amber-950 truncate">下個月（<span id="home-next-debit-month">下月</span>）預計扣款卡費</div>
+              <div id="home-next-debit-sub" class="text-[10px] text-amber-800 truncate">含已出帳與當期累積應繳卡費</div>
+            </div>
           </div>
-          <div class="bg-rose-50/80 rounded-xl p-2 border border-rose-100">
-            <div class="text-[10px] font-bold text-rose-700">本月支出</div>
-            <div id="home-month-exp" class="text-sm sm:text-base font-extrabold text-rose-700 mt-0.5">$0</div>
-          </div>
-          <div class="bg-slate-100 rounded-xl p-2 border border-slate-200">
-            <div class="text-[10px] font-bold text-slate-600">本月結餘</div>
-            <div id="home-month-net" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">$0</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="home-next-debit-total" class="text-sm sm:text-base font-black text-amber-900">$0</span>
+            <span class="text-[11px] font-bold text-amber-700">明細 ↗</span>
           </div>
         </div>
       </div>
@@ -793,6 +810,12 @@
         return getTodayStr().slice(0, 7);
       }
 
+      function getNextMonthStr() {
+        const d = new Date();
+        const nextD = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+        return nextD.getFullYear() + '-' + String(nextD.getMonth() + 1).padStart(2, '0');
+      }
+
       function fmtMoney(num) {
         const n = Math.round(Number(num) || 0);
         return '$' + n.toLocaleString('en-US');
@@ -1190,7 +1213,9 @@
 
       function renderAll() {
         const curMonth = getCurrentMonthStr();
+        const nextMonth = getNextMonthStr();
         document.getElementById('home-month-label').textContent = curMonth;
+        document.getElementById('home-next-debit-month').textContent = nextMonth;
 
         let mInc = 0;
         let mExp = 0;
@@ -1203,6 +1228,30 @@
         document.getElementById('home-month-inc').textContent = fmtMoney(mInc);
         document.getElementById('home-month-exp').textContent = fmtMoney(mExp);
         document.getElementById('home-month-net').textContent = fmtMoney(mInc - mExp);
+
+        const cardSummaries = {};
+        let nextMonthDebitTotal = 0;
+        const nextMonthCardNames = [];
+
+        state.cards.forEach(function (c) {
+          const sum = getCardBillSummary(c);
+          cardSummaries[c.id] = sum;
+          if (sum.effectiveDueDate && sum.effectiveDueDate.startsWith(nextMonth)) {
+            nextMonthDebitTotal += sum.totalCurrent;
+            if (sum.totalCurrent > 0) nextMonthCardNames.push(c.name);
+          } else {
+            const nextCycleDueMonth = shiftDateStr(sum.effectiveDueDate, 30).slice(0, 7);
+            if (nextCycleDueMonth === nextMonth) {
+              nextMonthDebitTotal += sum.totalNext;
+              if (sum.totalNext > 0) nextMonthCardNames.push(c.name);
+            }
+          }
+        });
+
+        document.getElementById('home-next-debit-total').textContent = fmtMoney(nextMonthDebitTotal);
+        document.getElementById('home-next-debit-sub').textContent = nextMonthCardNames.length > 0
+          ? '扣款卡片：' + nextMonthCardNames.join('、') + '（含本期與分期）'
+          : '目前尚無排定於 ' + nextMonth + ' 自動扣款的卡費';
 
         const etfTotal = (state.etfHoldings || []).reduce(function (s, h) {
           return s + (Number(h.shares) || 0) * (Number(h.price) || 0);
@@ -1247,11 +1296,6 @@
             '</div>' +
           '</div>';
         }).join('') || '<div class="text-xs text-slate-400 col-span-2 py-2">尚無儲蓄專戶，可點右上角新增</div>';
-
-        const cardSummaries = {};
-        state.cards.forEach(function (c) {
-          cardSummaries[c.id] = getCardBillSummary(c);
-        });
 
         document.getElementById('accounts-list-grid').innerHTML = state.accounts.map(function (acc) {
           const linked = state.cards.filter(function (c) { return c.accountId === acc.id; });
@@ -1761,7 +1805,6 @@
           '<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 tabular-nums"><div class="text-[10px] font-bold text-slate-500">10 年後預估</div><div class="text-sm font-extrabold text-slate-900 mt-0.5">' + fmtMoney(series[10].total) + '</div></div>' +
           '<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 tabular-nums"><div class="text-[10px] font-bold text-slate-500">20 年後預估</div><div class="text-sm font-extrabold text-emerald-700 mt-0.5">' + fmtMoney(series[20].total) + '</div></div>';
 
-        // 更新選定年份的即時數值卡片
         goalSelectedYear = Math.min(maxYears, Math.max(1, Number(goalSelectedYear) || 10));
         const slider = document.getElementById('input-goal-year-slider');
         if (slider) slider.value = goalSelectedYear;
@@ -1777,7 +1820,6 @@
         document.getElementById('goal-readout-interest').textContent = '+' + fmtMoney(interestEarned);
         document.getElementById('goal-slider-badge').textContent = '第 ' + goalSelectedYear + ' 年';
 
-        // 繪製互動 SVG 成長曲線圖
         const svg = document.getElementById('goal-growth-svg');
         const W = 640;
         const H = 260;
@@ -1796,7 +1838,6 @@
           return padT + chartH - (Math.min(maxVal, Math.max(0, val)) / maxVal) * chartH;
         }
 
-        // Y 軸刻度格線
         let gridHtml = '';
         const yTicks = 4;
         for (let i = 0; i <= yTicks; i++) {
@@ -1806,31 +1847,26 @@
             '<text x="' + (padL - 8) + '" y="' + (yPos + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="#94a3b8" font-weight="600">' + fmtCompactMoney(val) + '</text>';
         }
 
-        // X 軸年份刻度
         [0, 5, 10, 15, 20, 25, 30, 35].forEach(function (yr) {
           const xPos = getX(yr);
           gridHtml += '<text x="' + xPos.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="#94a3b8" font-weight="700">' + yr + '年</text>';
         });
 
-        // 目標水平虛線
         const targetY = getY(target);
         const targetLineHtml = target <= maxVal
           ? '<line x1="' + padL + '" y1="' + targetY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + targetY.toFixed(1) + '" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4" />' +
             '<text x="' + (W - padR - 4) + '" y="' + (targetY - 5).toFixed(1) + '" text-anchor="end" font-size="10" fill="#d97706" font-weight="800">目標 ' + fmtCompactMoney(target) + '</text>'
           : '';
 
-        // 總資產曲線與漸層面積
         const totalPoints = series.map(function (p) {
           return getX(p.year).toFixed(1) + ',' + getY(p.total).toFixed(1);
         }).join(' ');
         const areaPoints = getX(0).toFixed(1) + ',' + getY(0).toFixed(1) + ' ' + totalPoints + ' ' + getX(maxYears).toFixed(1) + ',' + getY(0).toFixed(1);
 
-        // 本金曲線
         const principalPoints = series.map(function (p) {
           return getX(p.year).toFixed(1) + ',' + getY(p.principal).toFixed(1);
         }).join(' ');
 
-        // 選定年份游標與節點
         const selX = getX(goalSelectedYear);
         const selTotalY = getY(pt.total);
         const selPrinY = getY(pt.principal);
@@ -1852,7 +1888,6 @@
           '<circle cx="' + selX.toFixed(1) + '" cy="' + selTotalY.toFixed(1) + '" r="7" fill="#0f172a" stroke="#fbbf24" stroke-width="3" />';
       }
 
-      // 互動拖曳與滑桿監聽（目標試算曲線）
       function updateGoalYearFromClientX(clientX) {
         const svg = document.getElementById('goal-growth-svg');
         if (!svg) return;
@@ -2152,16 +2187,41 @@
           if (amount > 0) {
             let mode = 'cash';
             let targetId = 'cash';
+            let matchedLabel = '現金';
+
             if (method !== '現金') {
-              const foundCard = state.cards.find(function (c) { return c.name.indexOf(method) !== -1; });
+              const cleanKeyword = method.replace(/信用卡|卡$/g, '').trim();
+              const foundCard = state.cards.find(function (c) {
+                return c.name === method ||
+                  c.name.indexOf(method) !== -1 ||
+                  method.indexOf(c.name) !== -1 ||
+                  (cleanKeyword && c.name.indexOf(cleanKeyword) !== -1);
+              });
               if (foundCard) {
                 mode = 'card';
                 targetId = foundCard.id;
+                matchedLabel = foundCard.name;
+              } else {
+                const foundAcc = state.accounts.find(function (a) {
+                  return a.name.indexOf(method) !== -1 || (cleanKeyword && a.name.indexOf(cleanKeyword) !== -1);
+                });
+                if (foundAcc) {
+                  mode = 'cash';
+                  targetId = foundAcc.id;
+                  matchedLabel = foundAcc.name;
+                }
               }
             }
+
             if (mode === 'cash') {
-              state.cashBalance = (Number(state.cashBalance) || 0) - amount;
+              if (targetId === 'cash') {
+                state.cashBalance = (Number(state.cashBalance) || 0) - amount;
+              } else {
+                const acc = state.accounts.find(function (a) { return a.id === targetId; });
+                if (acc) acc.balance = (Number(acc.balance) || 0) - amount;
+              }
             }
+
             state.transactions.unshift({
               id: 'tx_' + Date.now(),
               mode: mode,
@@ -2177,7 +2237,7 @@
             saveState(true);
             renderAll();
             document.getElementById('shortcut-title').textContent = '✅ 已記帳 ' + fmtMoney(amount);
-            document.getElementById('shortcut-desc').textContent = '付款方式：' + method + '｜分類：' + cat + '｜備註：' + note;
+            document.getElementById('shortcut-desc').textContent = '付款方式：' + matchedLabel + '｜分類：' + cat + '｜備註：' + note;
           } else {
             document.getElementById('shortcut-title').textContent = '⚠️ 未偵測到有效金額';
             document.getElementById('shortcut-desc').textContent = '請確認 iPhone 捷徑網址中的 amount 參數大於 0';
