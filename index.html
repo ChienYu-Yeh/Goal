@@ -56,6 +56,12 @@
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
     }
+    .pie-slice-circle {
+      transition: stroke-width 0.18s ease, opacity 0.18s ease;
+    }
+    .pie-slice-circle:hover {
+      opacity: 0.88;
+    }
   </style>
 </head>
 <body class="pb-24 sm:pb-12">
@@ -112,7 +118,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs space-y-2.5">
         <div data-jump-tab="report" class="cursor-pointer space-y-2">
           <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-            <span>📊 <span id="home-month-label">本月</span>收支快覽</span>
+            <span>📊 <span id="home-month-label">本月</span>收支快覽（含當月分期期金）</span>
             <span class="text-blue-600">看圓餅報表 ↗</span>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center tabular-nums">
@@ -121,7 +127,7 @@
               <div id="home-month-inc" class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5">$0</div>
             </div>
             <div class="bg-rose-50/80 rounded-xl p-2 border border-rose-100">
-              <div class="text-[10px] font-bold text-rose-700">本月支出</div>
+              <div class="text-[10px] font-bold text-rose-700">本月總支出</div>
               <div id="home-month-exp" class="text-sm sm:text-base font-extrabold text-rose-700 mt-0.5">$0</div>
             </div>
             <div class="bg-slate-100 rounded-xl p-2 border border-slate-200">
@@ -378,7 +384,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">📊 月度收支分析與類別圓餅圖</h2>
-            <p class="text-xs text-slate-500">依所選月份統計收入、支出比例與細項排行</p>
+            <p class="text-xs text-slate-500">已自動計入該月應繳分期期金；點擊圓餅圖扇區或分類列可展開查看明細</p>
           </div>
           <input type="month" id="input-report-month" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white text-slate-800" />
         </div>
@@ -391,6 +397,7 @@
           <div class="bg-rose-50 rounded-xl p-3 border border-rose-200">
             <div class="text-xs font-bold text-rose-700">該月總支出</div>
             <div id="report-total-exp" class="text-base sm:text-xl font-extrabold text-rose-700 mt-0.5">$0</div>
+            <div id="report-exp-split-note" class="text-[10px] font-semibold text-rose-600/90 mt-0.5">一般 $0 + 分期 $0</div>
           </div>
           <div class="bg-slate-100 rounded-xl p-3 border border-slate-200">
             <div class="text-xs font-bold text-slate-600">淨結餘</div>
@@ -401,6 +408,21 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center pt-2">
           <div id="report-pie-wrap" class="flex flex-col items-center justify-center"></div>
           <div id="report-breakdown-list" class="space-y-2"></div>
+        </div>
+
+        <!-- 點擊圓餅圖或分類列後展開的明細抽屜 -->
+        <div id="report-category-detail-drawer" class="hidden rounded-2xl border-2 border-blue-200 bg-blue-50/50 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="report-drawer-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white bg-blue-600">類別明細</span>
+                <h3 id="report-drawer-title" class="text-sm sm:text-base font-extrabold text-slate-900">飲食・該月消費明細</h3>
+              </div>
+              <p id="report-drawer-subtitle" class="text-[11px] text-slate-600 mt-0.5">共 0 筆項目（含一般支出與當月應繳分期）</p>
+            </div>
+            <button type="button" id="btn-close-report-drawer" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 shrink-0">✕ 收合</button>
+          </div>
+          <div id="report-drawer-items-list" class="bg-white rounded-xl border border-blue-100 divide-y divide-slate-100 px-3"></div>
         </div>
       </div>
     </section>
@@ -517,7 +539,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">📋 全部收支與資金流水明細</h2>
-            <p class="text-xs text-slate-500">可搜尋細項或備註，刪除紀錄時會自動回沖對應銀行帳戶或現金餘額</p>
+            <p class="text-xs text-slate-500">可搜尋細項或備註，點「✏️ 編輯」可修改日期、卡別、分類與備註</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input type="text" id="input-history-search" placeholder="🔍 搜尋細項、分類或備註..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white text-slate-800" />
@@ -778,7 +800,75 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 5：通用輸入視窗（取代 prompt / alert） ==================== -->
+  <!-- ==================== 彈窗 5：✏️ 編輯單筆交易明細（分類/卡別/日期/細項/備註） ==================== -->
+  <div id="modal-edit-transaction" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between sticky top-0 z-10">
+        <h3 class="font-extrabold text-base">✏️ 修改交易明細</h3>
+        <button type="button" data-close-modal="modal-edit-transaction" class="cursor-pointer px-3 py-1 rounded-full bg-slate-800 text-xs font-bold">✕ 關閉</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3.5">
+        <input type="hidden" id="edit-tx-id" />
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">交易日期</label>
+            <input type="date" id="edit-tx-date" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">交易類型</label>
+            <select id="edit-tx-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900">
+              <option value="card">💳 刷卡消費</option>
+              <option value="cash">💵 現金 / 帳戶支出</option>
+              <option value="income">💰 收入入帳</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="edit-tx-target-wrap">
+          <label id="edit-tx-target-label" class="block text-[11px] font-bold text-slate-700 mb-1">刷卡信用卡 / 扣款帳戶</label>
+          <select id="edit-tx-target" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">金額 (NT$)</label>
+            <input type="number" id="edit-tx-amount" inputmode="decimal" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-900" />
+          </div>
+          <div id="edit-tx-inst-wrap">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">分期總期數（1=一次付清）</label>
+            <input type="number" id="edit-tx-inst-terms" min="1" max="120" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-900" />
+          </div>
+        </div>
+
+        <div id="edit-tx-paid-wrap" class="hidden">
+          <label class="block text-[11px] font-bold text-indigo-800 mb-1">目前已繳第幾期</label>
+          <input type="number" id="edit-tx-paid-terms" min="0" max="120" value="0" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50/40 text-xs font-bold text-indigo-900" />
+        </div>
+
+        <div id="edit-tx-cat-section" class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">消費類別（主類別）</label>
+            <select id="edit-tx-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">消費細項（可直接輸入或點下方常用標籤）</label>
+            <input type="text" id="edit-tx-subitem" placeholder="例：早餐、咖啡、加油、貓砂..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+            <div id="edit-tx-subitem-chips" class="flex flex-wrap gap-1.5 mt-2"></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">補充備註</label>
+          <input type="text" id="edit-tx-note" placeholder="補充說明或購買明細..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-900" />
+        </div>
+
+        <button type="button" id="btn-save-tx-edit" class="cursor-pointer w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-xs">✓ 儲存修改並更新帳務</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 6：通用輸入視窗（取代 prompt / alert） ==================== -->
   <div id="modal-generic-input" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
@@ -814,6 +904,12 @@
         const d = new Date();
         const nextD = new Date(d.getFullYear(), d.getMonth() + 1, 1);
         return nextD.getFullYear() + '-' + String(nextD.getMonth() + 1).padStart(2, '0');
+      }
+
+      function monthStrToIndex(ymStr) {
+        const parts = String(ymStr || '').split('-').map(Number);
+        if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return 0;
+        return parts[0] * 12 + (parts[1] - 1);
       }
 
       function fmtMoney(num) {
@@ -894,6 +990,7 @@
       let statementDrilldown = null;
       let activeManagerTab = 'accounts';
       let goalSelectedYear = 10;
+      let reportSelectedCategory = null;
       let clearConfirmTimer = null;
       let clearConfirmArmed = false;
       let db = null;
@@ -1024,6 +1121,92 @@
           perTerm: perTerm,
           paidAmount: paidAmount,
           remAmount: remAmount
+        };
+      }
+
+      // ==================== 計算任意指定月份 (YYYY-MM) 的一般支出與當月分期期金 ====================
+      function getMonthExpenseAndInstallmentSummary(ymStr) {
+        const curYm = getCurrentMonthStr();
+        const curIdx = monthStrToIndex(curYm);
+        const targetIdx = monthStrToIndex(ymStr);
+        const monthDiffFromNow = targetIdx - curIdx;
+
+        let totalIncome = 0;
+        let regularExpense = 0;
+        let installmentExpense = 0;
+        const lineItems = [];
+
+        (state.transactions || []).forEach(function (tx) {
+          if (!tx.date) return;
+          const m = getInstallmentMeta(tx);
+
+          if (tx.mode === 'income') {
+            if (tx.date.startsWith(ymStr)) {
+              totalIncome += Number(tx.amount) || 0;
+            }
+            return;
+          }
+
+          if (m.totalTerms <= 1) {
+            if (tx.date.startsWith(ymStr)) {
+              const amt = Number(tx.amount) || 0;
+              regularExpense += amt;
+              lineItems.push({
+                tx: tx,
+                category: tx.category || '其他',
+                amount: amt,
+                isInstallment: false,
+                periodNum: 1,
+                totalTerms: 1
+              });
+            }
+          } else {
+            // 分期付款：判斷在 ymStr 這個月份屬於第幾期
+            let periodInTargetMonth = 0;
+
+            if (monthDiffFromNow >= 0) {
+              // 查詢本月或未來月份：從目前已繳期數往後推算
+              if (m.paidTerms > 0) {
+                const candidate = m.paidTerms + 1 + monthDiffFromNow;
+                if (candidate >= 1 && candidate <= m.totalTerms) {
+                  periodInTargetMonth = candidate;
+                }
+              } else {
+                const txStartIdx = monthStrToIndex(tx.date.slice(0, 7));
+                const offsetFromStart = targetIdx - txStartIdx;
+                if (offsetFromStart >= 0 && offsetFromStart < m.totalTerms) {
+                  periodInTargetMonth = offsetFromStart + 1;
+                }
+              }
+            } else {
+              // 查詢過去歷史月份：依刷卡起始月份推算
+              const txStartIdx = monthStrToIndex(tx.date.slice(0, 7));
+              const offsetFromStart = targetIdx - txStartIdx;
+              if (offsetFromStart >= 0 && offsetFromStart < m.totalTerms) {
+                periodInTargetMonth = offsetFromStart + 1;
+              }
+            }
+
+            if (periodInTargetMonth >= 1 && periodInTargetMonth <= m.totalTerms) {
+              installmentExpense += m.perTerm;
+              lineItems.push({
+                tx: tx,
+                category: tx.category || '其他',
+                amount: m.perTerm,
+                isInstallment: true,
+                periodNum: periodInTargetMonth,
+                totalTerms: m.totalTerms
+              });
+            }
+          }
+        });
+
+        return {
+          totalIncome: totalIncome,
+          regularExpense: regularExpense,
+          installmentExpense: installmentExpense,
+          totalExpense: regularExpense + installmentExpense,
+          lineItems: lineItems
         };
       }
 
@@ -1217,17 +1400,11 @@
         document.getElementById('home-month-label').textContent = curMonth;
         document.getElementById('home-next-debit-month').textContent = nextMonth;
 
-        let mInc = 0;
-        let mExp = 0;
-        (state.transactions || []).forEach(function (tx) {
-          if (tx.date && tx.date.startsWith(curMonth)) {
-            if (tx.mode === 'income') mInc += Number(tx.amount) || 0;
-            else mExp += Number(tx.amount) || 0;
-          }
-        });
-        document.getElementById('home-month-inc').textContent = fmtMoney(mInc);
-        document.getElementById('home-month-exp').textContent = fmtMoney(mExp);
-        document.getElementById('home-month-net').textContent = fmtMoney(mInc - mExp);
+        // 首頁收支快覽也同步使用含當月分期期金的加總
+        const curMonthSummary = getMonthExpenseAndInstallmentSummary(curMonth);
+        document.getElementById('home-month-inc').textContent = fmtMoney(curMonthSummary.totalIncome);
+        document.getElementById('home-month-exp').textContent = fmtMoney(curMonthSummary.totalExpense);
+        document.getElementById('home-month-net').textContent = fmtMoney(curMonthSummary.totalIncome - curMonthSummary.totalExpense);
 
         const cardSummaries = {};
         let nextMonthDebitTotal = 0;
@@ -1502,6 +1679,7 @@
               const instBadge = entry.isInstallment
                 ? '<button type="button" data-edit-inst="' + tx.id + '" class="cursor-pointer text-[10px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold">第 ' + entry.targetPeriodNum + '/' + entry.totalTerms + ' 期 (總額 ' + fmtMoney(tx.amount) + ') ✎</button>'
                 : '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">一次付清</span>';
+              const displayTitle = tx.note || tx.subItem || tx.category;
 
               return (
                 '<div class="py-3.5 flex items-center justify-between gap-3">' +
@@ -1512,15 +1690,18 @@
                       subTag +
                       instBadge +
                     '</div>' +
-                    '<div class="text-sm font-bold text-slate-900 mt-1 truncate">' + escapeHtml(tx.note) + '</div>' +
+                    '<div class="text-sm font-bold text-slate-900 mt-1 truncate">' + escapeHtml(displayTitle) + '</div>' +
                     '<div class="text-[11px] text-slate-400 mt-0.5">刷卡日：' + tx.date + (entry.isInstallment ? ' ・ 當期應繳期金：' + fmtMoney(entry.dueAmount) : '') + '</div>' +
                   '</div>' +
-                  '<div class="flex items-center gap-3 shrink-0">' +
-                    '<div class="text-right">' +
+                  '<div class="flex items-center gap-2 shrink-0">' +
+                    '<div class="text-right mr-1">' +
                       '<div class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums">-' + fmtMoney(entry.dueAmount) + '</div>' +
                       (entry.isInstallment ? '<div class="text-[10px] text-indigo-600 font-bold">當期分期金</div>' : '') +
                     '</div>' +
-                    '<button type="button" data-del-tx="' + tx.id + '" class="cursor-pointer text-xs text-slate-400 hover:text-rose-600 px-2 py-1">刪除</button>' +
+                    '<div class="flex flex-col sm:flex-row items-end sm:items-center gap-1">' +
+                      '<button type="button" data-edit-tx="' + tx.id + '" class="cursor-pointer text-xs font-bold text-blue-600 hover:bg-blue-50 px-2 py-1 rounded-lg">✏️ 編輯</button>' +
+                      '<button type="button" data-del-tx="' + tx.id + '" class="cursor-pointer text-xs text-slate-400 hover:text-rose-600 px-1.5 py-1">刪除</button>' +
+                    '</div>' +
                   '</div>' +
                 '</div>'
               );
@@ -1556,6 +1737,7 @@
                 targetName = a ? a.name : '銀行帳戶';
               }
               const subTag = tx.subItem ? '<span class="text-[10px] px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">' + escapeHtml(tx.subItem) + '</span>' : '';
+              const displayTitle = tx.note || tx.subItem || tx.category;
               return (
                 '<div class="py-3 flex items-center justify-between gap-3">' +
                   '<div class="min-w-0">' +
@@ -1563,15 +1745,16 @@
                       '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">' + escapeHtml(tx.category) + '</span>' +
                       subTag +
                       instBadge +
-                      '<span class="text-sm font-bold text-slate-900 truncate">' + escapeHtml(tx.note) + '</span>' +
+                      '<span class="text-sm font-bold text-slate-900 truncate">' + escapeHtml(displayTitle) + '</span>' +
                     '</div>' +
                     '<div class="text-xs text-slate-400 mt-0.5">' + tx.date + ' ・ ' + escapeHtml(targetName) + '</div>' +
                   '</div>' +
-                  '<div class="flex items-center gap-3 shrink-0">' +
-                    '<span class="text-sm font-extrabold tabular-nums ' + (isInc ? 'text-emerald-600' : 'text-slate-900') + '">' +
+                  '<div class="flex items-center gap-1.5 sm:gap-2 shrink-0">' +
+                    '<span class="text-sm font-extrabold tabular-nums mr-1 ' + (isInc ? 'text-emerald-600' : 'text-slate-900') + '">' +
                       (isInc ? '+' : '-') + fmtMoney(tx.amount) +
                     '</span>' +
-                    '<button type="button" data-del-tx="' + tx.id + '" class="cursor-pointer text-xs text-slate-400 hover:text-rose-600 px-2 py-1">刪除</button>' +
+                    '<button type="button" data-edit-tx="' + tx.id + '" class="cursor-pointer text-xs font-bold text-blue-600 hover:bg-blue-50 px-2 py-1 rounded-lg">✏️ 編輯</button>' +
+                    '<button type="button" data-del-tx="' + tx.id + '" class="cursor-pointer text-xs text-slate-400 hover:text-rose-600 px-1.5 py-1">刪除</button>' +
                   '</div>' +
                 '</div>'
               );
@@ -1634,7 +1817,7 @@
                 '<div>' +
                   '<div class="flex items-center gap-1.5 flex-wrap">' +
                     '<span class="text-[10px] px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">' + (card ? escapeHtml(card.name) : '信用卡') + '</span>' +
-                    '<span class="text-sm font-extrabold text-slate-900">' + escapeHtml(tx.subItem || tx.note) + '</span>' +
+                    '<span class="text-sm font-extrabold text-slate-900">' + escapeHtml(tx.subItem || tx.note || tx.category) + '</span>' +
                   '</div>' +
                   '<div class="text-[11px] text-slate-500 mt-0.5">總額 ' + fmtMoney(tx.amount) + ' ・ 每期 ' + fmtMoney(m.perTerm) + ' ・ 刷卡日 ' + tx.date + '</div>' +
                 '</div>' +
@@ -1660,73 +1843,146 @@
         }).join('');
       }
 
+      // ==================== 📊 月收支（含當月分期期金 ＋ 可點擊圓餅圖與明細抽屜） ====================
       function renderMonthlyReport() {
         const monthInput = document.getElementById('input-report-month');
         if (!monthInput.value) monthInput.value = getCurrentMonthStr();
         const selMonth = monthInput.value;
 
-        let inc = 0;
-        let exp = 0;
+        const summary = getMonthExpenseAndInstallmentSummary(selMonth);
+        const inc = summary.totalIncome;
+        const exp = summary.totalExpense;
         const catTotals = {};
         const colors = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#64748b'];
 
-        (state.transactions || []).forEach(function (tx) {
-          if (!tx.date || !tx.date.startsWith(selMonth)) return;
-          if (tx.mode === 'income') {
-            inc += Number(tx.amount) || 0;
-          } else {
-            const amt = Number(tx.amount) || 0;
-            exp += amt;
-            catTotals[tx.category] = (catTotals[tx.category] || 0) + amt;
-          }
+        summary.lineItems.forEach(function (item) {
+          catTotals[item.category] = (catTotals[item.category] || 0) + item.amount;
         });
 
         document.getElementById('report-total-inc').textContent = fmtMoney(inc);
         document.getElementById('report-total-exp').textContent = fmtMoney(exp);
+        document.getElementById('report-exp-split-note').textContent = '一般 ' + fmtMoney(summary.regularExpense) + ' + 分期 ' + fmtMoney(summary.installmentExpense);
         document.getElementById('report-total-net').textContent = fmtMoney(inc - exp);
 
-        const entries = Object.keys(catTotals).map(function (k) {
+        const entries = Object.keys(catTotals).map(function (k, i) {
           return { name: k, amount: catTotals[k] };
-        }).sort(function (a, b) { return b.amount - a.amount; });
+        }).sort(function (a, b) { return b.amount - a.amount; }).map(function (item, idx) {
+          item.color = colors[idx % colors.length];
+          return item;
+        });
 
         const pieWrap = document.getElementById('report-pie-wrap');
         const listWrap = document.getElementById('report-breakdown-list');
+        const drawer = document.getElementById('report-category-detail-drawer');
 
         if (entries.length === 0 || exp <= 0) {
           pieWrap.innerHTML = '<div class="w-44 h-44 rounded-full border-4 border-dashed border-slate-200 flex items-center justify-center text-xs text-slate-400">該月尚無支出紀錄</div>';
           listWrap.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">切換其他月份或新增支出後即可檢視統計</div>';
+          drawer.classList.add('hidden');
           return;
         }
 
         let cumulativePct = 0;
         const radius = 64;
         const circumference = 2 * Math.PI * radius;
-        const circles = entries.map(function (item, idx) {
+        const circles = entries.map(function (item) {
           const pct = item.amount / exp;
           const dash = pct * circumference;
           const offset = -cumulativePct * circumference;
           cumulativePct += pct;
-          const col = colors[idx % colors.length];
-          return '<circle r="' + radius + '" cx="85" cy="85" fill="transparent" stroke="' + col + '" stroke-width="24" stroke-dasharray="' + dash + ' ' + circumference + '" stroke-dashoffset="' + offset + '" transform="rotate(-90 85 85)"></circle>';
+          const isSelected = reportSelectedCategory === item.name;
+          return '<circle data-select-report-cat="' + escapeHtml(item.name) + '" class="pie-slice-circle cursor-pointer" r="' + radius + '" cx="90" cy="90" fill="transparent" stroke="' + item.color + '" stroke-width="' + (isSelected ? '30' : '24') + '" stroke-dasharray="' + dash + ' ' + circumference + '" stroke-dashoffset="' + offset + '" transform="rotate(-90 90 90)"></circle>';
         }).join('');
 
-        pieWrap.innerHTML = '<svg width="170" height="170" viewBox="0 0 170 170">' +
-          circles +
-          '<text x="85" y="81" text-anchor="middle" font-size="10" fill="#64748b" font-weight="700">總支出</text>' +
-          '<text x="85" y="98" text-anchor="middle" font-size="13" fill="#0f172a" font-weight="800">' + fmtMoney(exp) + '</text>' +
-        '</svg>';
+        pieWrap.innerHTML = '<div class="flex flex-col items-center">' +
+          '<svg width="180" height="180" viewBox="0 0 180 180">' +
+            circles +
+            '<g data-select-report-cat="__ALL__" class="cursor-pointer">' +
+              '<circle cx="90" cy="90" r="44" fill="#ffffff"></circle>' +
+              '<text x="90" y="84" text-anchor="middle" font-size="10" fill="#64748b" font-weight="700">總支出 (點看全部)</text>' +
+              '<text x="90" y="102" text-anchor="middle" font-size="13" fill="#0f172a" font-weight="800">' + fmtMoney(exp) + '</text>' +
+            '</g>' +
+          '</svg>' +
+          '<div class="text-[11px] font-bold text-blue-600 mt-1">👆 點擊色塊或分類列查看該類別明細</div>' +
+        '</div>';
 
-        listWrap.innerHTML = entries.map(function (item, idx) {
+        listWrap.innerHTML = entries.map(function (item) {
           const pct = Math.round((item.amount / exp) * 1000) / 10;
-          const col = colors[idx % colors.length];
-          return '<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs tabular-nums">' +
+          const isSelected = reportSelectedCategory === item.name;
+          return '<div data-select-report-cat="' + escapeHtml(item.name) + '" role="button" tabindex="0" class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl border text-xs tabular-nums transition ' + (isSelected ? 'bg-blue-50 border-blue-400 shadow-2xs' : 'bg-slate-50 hover:bg-slate-100 border-slate-100') + '">' +
             '<div class="flex items-center gap-2">' +
-              '<span class="w-3 h-3 rounded-full shrink-0" style="background:' + col + '"></span>' +
+              '<span class="w-3 h-3 rounded-full shrink-0" style="background:' + item.color + '"></span>' +
               '<span class="font-bold text-slate-800">' + escapeHtml(item.name) + '</span>' +
             '</div>' +
-            '<div class="font-extrabold text-slate-900">' + fmtMoney(item.amount) + ' <span class="text-slate-400 font-semibold">(' + pct + '%)</span></div>' +
+            '<div class="flex items-center gap-1.5 font-extrabold text-slate-900">' +
+              '<span>' + fmtMoney(item.amount) + ' <span class="text-slate-400 font-semibold">(' + pct + '%)</span></span>' +
+              '<span class="text-[11px] text-blue-600 font-bold">明細 ▾</span>' +
+            '</div>' +
           '</div>';
         }).join('');
+
+        // 若有選定分類（或點中心看全部），展開下方明細抽屜
+        if (reportSelectedCategory) {
+          const isAll = reportSelectedCategory === '__ALL__';
+          const matchedEntry = entries.find(function (e) { return e.name === reportSelectedCategory; });
+          const itemsForCat = summary.lineItems.filter(function (item) {
+            return isAll || item.category === reportSelectedCategory;
+          });
+
+          if (!isAll && itemsForCat.length === 0) {
+            reportSelectedCategory = null;
+            drawer.classList.add('hidden');
+            return;
+          }
+
+          drawer.classList.remove('hidden');
+          const badgeEl = document.getElementById('report-drawer-badge');
+          badgeEl.textContent = isAll ? '全部支出' : reportSelectedCategory;
+          badgeEl.style.backgroundColor = isAll ? '#0f172a' : (matchedEntry ? matchedEntry.color : '#2563eb');
+
+          const catSum = itemsForCat.reduce(function (s, it) { return s + it.amount; }, 0);
+          document.getElementById('report-drawer-title').textContent = (isAll ? selMonth + ' 全部支出明細' : selMonth + '「' + reportSelectedCategory + '」明細') + '（共 ' + fmtMoney(catSum) + '）';
+          document.getElementById('report-drawer-subtitle').textContent = '共 ' + itemsForCat.length + ' 筆項目（可點右側「✏️ 編輯」修改分類、日期或備註）';
+
+          document.getElementById('report-drawer-items-list').innerHTML = itemsForCat.map(function (entry) {
+            const tx = entry.tx;
+            let paySource = '手邊現金';
+            if (tx.mode === 'card') {
+              const c = state.cards.find(function (x) { return x.id === tx.targetId; });
+              paySource = c ? c.name : '信用卡';
+            } else if (tx.targetId !== 'cash') {
+              const a = state.accounts.find(function (x) { return x.id === tx.targetId; });
+              paySource = a ? a.name : '銀行帳戶';
+            }
+
+            const subTag = tx.subItem ? '<span class="text-[10px] px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">' + escapeHtml(tx.subItem) + '</span>' : '';
+            const instTag = entry.isInstallment
+              ? '<span class="text-[10px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold">分期第 ' + entry.periodNum + '/' + entry.totalTerms + ' 期（總額 ' + fmtMoney(tx.amount) + '）</span>'
+              : '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">單筆支出</span>';
+            const displayTitle = tx.note || tx.subItem || tx.category;
+
+            return '<div class="py-3 flex items-center justify-between gap-2.5">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  (isAll ? '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-white font-bold">' + escapeHtml(entry.category) + '</span>' : '') +
+                  subTag +
+                  instTag +
+                '</div>' +
+                '<div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1 truncate">' + escapeHtml(displayTitle) + '</div>' +
+                '<div class="text-[11px] text-slate-400 mt-0.5">日期：' + tx.date + ' ・ ' + escapeHtml(paySource) + '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<div class="text-right">' +
+                  '<div class="text-sm font-extrabold text-slate-900 tabular-nums">' + fmtMoney(entry.amount) + '</div>' +
+                  (entry.isInstallment ? '<div class="text-[10px] text-indigo-600 font-bold">當月分期期金</div>' : '') +
+                '</div>' +
+                '<button type="button" data-edit-tx="' + tx.id + '" class="cursor-pointer px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-blue-600 text-xs font-bold">✏️ 編輯</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        } else {
+          drawer.classList.add('hidden');
+        }
       }
 
       function renderEtfSection() {
@@ -2180,7 +2436,8 @@
           const method = (params.get('method') || '現金').trim();
           const amount = Number(params.get('amount')) || 0;
           const cat = (params.get('cat') || '其他').trim();
-          const note = (params.get('note') || 'iPhone 捷徑記帳').trim();
+          const subItemParam = (params.get('item') || params.get('sub') || params.get('subitem') || '').trim();
+          const noteParam = (params.get('note') || '').trim();
           const overlay = document.getElementById('shortcut-status-overlay');
           overlay.classList.remove('hidden');
 
@@ -2229,15 +2486,15 @@
               amount: amount,
               date: getTodayStr(),
               category: cat,
-              subItem: '',
-              note: note,
+              subItem: subItemParam,
+              note: noteParam,
               installmentTerms: 1,
               paidTerms: 0
             });
             saveState(true);
             renderAll();
             document.getElementById('shortcut-title').textContent = '✅ 已記帳 ' + fmtMoney(amount);
-            document.getElementById('shortcut-desc').textContent = '付款方式：' + matchedLabel + '｜分類：' + cat + '｜備註：' + note;
+            document.getElementById('shortcut-desc').textContent = '付款：' + matchedLabel + '｜分類：' + cat + (subItemParam ? '｜細項：' + subItemParam : '');
           } else {
             document.getElementById('shortcut-title').textContent = '⚠️ 未偵測到有效金額';
             document.getElementById('shortcut-desc').textContent = '請確認 iPhone 捷徑網址中的 amount 參數大於 0';
@@ -2520,13 +2777,134 @@
         showToast('✓ 已更新分期期數與進度');
       });
 
-      document.getElementById('input-report-month').addEventListener('change', renderMonthlyReport);
+      function populateEditTxTargetOptions(mode, selectedId) {
+        const targetSel = document.getElementById('edit-tx-target');
+        const label = document.getElementById('edit-tx-target-label');
+        const instWrap = document.getElementById('edit-tx-inst-wrap');
+        const paidWrap = document.getElementById('edit-tx-paid-wrap');
+        const catSec = document.getElementById('edit-tx-cat-section');
+
+        if (mode === 'card') {
+          label.textContent = '刷卡信用卡';
+          targetSel.innerHTML = state.cards.map(function (c) {
+            return '<option value="' + c.id + '">' + escapeHtml(c.name) + '</option>';
+          }).join('');
+          instWrap.classList.remove('hidden');
+          catSec.classList.remove('hidden');
+          const terms = Number(document.getElementById('edit-tx-inst-terms').value) || 1;
+          paidWrap.classList.toggle('hidden', terms <= 1);
+        } else {
+          label.textContent = mode === 'income' ? '入帳帳戶' : '扣款來源（現金或銀行帳戶）';
+          targetSel.innerHTML = '<option value="cash">💵 手邊現金</option>' +
+            state.accounts.map(function (a) {
+              return '<option value="' + a.id + '">🏦 ' + escapeHtml(a.name) + '</option>';
+            }).join('');
+          instWrap.classList.add('hidden');
+          paidWrap.classList.add('hidden');
+          catSec.classList.toggle('hidden', mode === 'income');
+        }
+        if (selectedId) targetSel.value = selectedId;
+      }
+
+      function renderEditTxSubItemChips() {
+        const catName = document.getElementById('edit-tx-category').value;
+        const catObj = state.categories.find(function (c) { return c.name === catName; });
+        const wrap = document.getElementById('edit-tx-subitem-chips');
+        if (!catObj || !catObj.subItems || catObj.subItems.length === 0) {
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.innerHTML = catObj.subItems.map(function (sub) {
+          return '<button type="button" data-pick-edit-subitem="' + escapeHtml(sub) + '" class="cursor-pointer px-2 py-0.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-[11px] font-bold text-slate-700">' + escapeHtml(sub) + '</button>';
+        }).join('');
+      }
+
+      document.getElementById('edit-tx-mode').addEventListener('change', function () {
+        populateEditTxTargetOptions(this.value, '');
+      });
+
+      document.getElementById('edit-tx-inst-terms').addEventListener('input', function () {
+        const terms = Number(this.value) || 1;
+        document.getElementById('edit-tx-paid-wrap').classList.toggle('hidden', terms <= 1);
+      });
+
+      document.getElementById('edit-tx-category').addEventListener('change', renderEditTxSubItemChips);
+
+      document.getElementById('btn-save-tx-edit').addEventListener('click', function () {
+        const txId = document.getElementById('edit-tx-id').value;
+        const tx = state.transactions.find(function (t) { return t.id === txId; });
+        if (!tx) return;
+
+        const newAmt = Number(document.getElementById('edit-tx-amount').value);
+        if (!newAmt || newAmt <= 0) {
+          showToast('請輸入大於 0 的金額');
+          return;
+        }
+
+        if (tx.mode !== 'card') {
+          const rev = tx.mode === 'income' ? -Number(tx.amount) : Number(tx.amount);
+          if (tx.targetId === 'cash') {
+            state.cashBalance = (Number(state.cashBalance) || 0) + rev;
+          } else {
+            const oldAcc = state.accounts.find(function (a) { return a.id === tx.targetId; });
+            if (oldAcc) oldAcc.balance = (Number(oldAcc.balance) || 0) + rev;
+          }
+        }
+
+        const newMode = document.getElementById('edit-tx-mode').value;
+        const newTargetId = document.getElementById('edit-tx-target').value;
+        tx.date = document.getElementById('edit-tx-date').value || tx.date;
+        tx.mode = newMode;
+        tx.targetId = newTargetId;
+        tx.amount = newAmt;
+
+        if (newMode === 'card') {
+          const tot = Math.max(1, Number(document.getElementById('edit-tx-inst-terms').value) || 1);
+          tx.installmentTerms = tot;
+          tx.paidTerms = tot > 1 ? Math.min(tot, Math.max(0, Number(document.getElementById('edit-tx-paid-terms').value) || 0)) : 0;
+          tx.category = document.getElementById('edit-tx-category').value || '其他';
+          tx.subItem = (document.getElementById('edit-tx-subitem').value || '').trim();
+        } else {
+          tx.installmentTerms = 1;
+          tx.paidTerms = 0;
+          tx.category = newMode === 'income' ? '收入' : (document.getElementById('edit-tx-category').value || '其他');
+          tx.subItem = newMode === 'income' ? '' : (document.getElementById('edit-tx-subitem').value || '').trim();
+
+          const delta = newMode === 'income' ? newAmt : -newAmt;
+          if (newTargetId === 'cash') {
+            state.cashBalance = (Number(state.cashBalance) || 0) + delta;
+          } else {
+            const newAcc = state.accounts.find(function (a) { return a.id === newTargetId; });
+            if (newAcc) newAcc.balance = (Number(newAcc.balance) || 0) + delta;
+          }
+        }
+
+        tx.note = (document.getElementById('edit-tx-note').value || '').trim();
+
+        saveState(true);
+        renderEntrySelectors();
+        renderAll();
+        document.getElementById('modal-edit-transaction').classList.add('hidden');
+        showToast('✓ 已更新明細與帳戶餘額');
+      });
+
+      document.getElementById('input-report-month').addEventListener('change', function () {
+        reportSelectedCategory = null;
+        renderMonthlyReport();
+      });
+
+      document.getElementById('btn-close-report-drawer').addEventListener('click', function () {
+        reportSelectedCategory = null;
+        renderMonthlyReport();
+      });
 
       ['input-goal-target', 'input-goal-monthly', 'input-goal-rate'].forEach(function (id) {
         document.getElementById(id).addEventListener('input', function () {
-          state.goalSettings.targetAmount = Number(document.getElementById('input-goal-target').value) || 10000000;
-          state.goalSettings.monthlyContribution = Number(document.getElementById('input-goal-monthly').value) || 0;
-          state.goalSettings.annualReturnRate = Number(document.getElementById('input-goal-rate').value) || 0;
+          state.goalSettings = {
+            targetAmount: Number(document.getElementById('input-goal-target').value) || 10000000,
+            monthlyContribution: Number(document.getElementById('input-goal-monthly').value) || 0,
+            annualReturnRate: Number(document.getElementById('input-goal-rate').value) || 0
+          };
           saveState(true);
           renderAll();
         });
@@ -2664,6 +3042,14 @@
       });
 
       document.addEventListener('click', function (e) {
+        const selectReportCat = e.target.closest('[data-select-report-cat]');
+        if (selectReportCat) {
+          const catName = selectReportCat.getAttribute('data-select-report-cat');
+          reportSelectedCategory = reportSelectedCategory === catName ? null : catName;
+          renderMonthlyReport();
+          return;
+        }
+
         const openMgrBtn = e.target.closest('[data-open-manager]');
         if (openMgrBtn) {
           document.getElementById('modal-settings').classList.add('hidden');
@@ -3003,7 +3389,7 @@
           const tx = state.transactions.find(function (t) { return t.id === editInstBtn.getAttribute('data-edit-inst'); });
           if (!tx) return;
           document.getElementById('edit-inst-tx-id').value = tx.id;
-          document.getElementById('edit-inst-item-title').textContent = (tx.subItem || tx.note) + '（總金額 ' + fmtMoney(tx.amount) + '）';
+          document.getElementById('edit-inst-item-title').textContent = (tx.subItem || tx.note || tx.category) + '（總金額 ' + fmtMoney(tx.amount) + '）';
           const presets = (state.installmentPresets || [3, 6, 12, 18, 24, 36]).slice().sort(function (a, b) { return a - b; });
           document.getElementById('edit-inst-preset-grid').innerHTML = presets.map(function (n) {
             return '<button type="button" data-preset-terms="' + n + '" class="preset-term-btn cursor-pointer py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-xs font-extrabold text-slate-800">' + n + '期</button>';
@@ -3104,19 +3490,50 @@
 
         const editEtfBtn = e.target.closest('[data-edit-etf]');
         if (editEtfBtn) {
-          const etf = state.etfHoldings.find(function (h) { return h.id === editEtfBtn.getAttribute('data-edit-etf'); });
-          if (!etf) return;
-          openGenericModal('調整 ' + etf.code + ' ' + etf.name, '修改持有股數與目前市價',
-            '<input id="gm-shares" type="number" value="' + etf.shares + '" placeholder="持有股數" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />' +
-            '<input id="gm-price" type="number" step="0.01" value="' + etf.price + '" placeholder="目前市價" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />',
+          const h = state.etfHoldings.find(function (x) { return x.id === editEtfBtn.getAttribute('data-edit-etf'); });
+          if (!h) return;
+          openGenericModal('📈 調整 ' + h.code + ' 庫存與市價', '修改持有股數與目前股價',
+            '<input id="gm-etf-s" type="number" value="' + h.shares + '" placeholder="持有股數" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />' +
+            '<input id="gm-etf-p" type="number" step="0.01" value="' + h.price + '" placeholder="目前股價" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />',
             function () {
-              etf.shares = Number(document.getElementById('gm-shares').value) || 0;
-              etf.price = Number(document.getElementById('gm-price').value) || 0;
+              h.shares = Number(document.getElementById('gm-etf-s').value) || 0;
+              h.price = Number(document.getElementById('gm-etf-p').value) || 0;
               saveState(true);
               renderAll();
-              showToast('已更新 ETF 庫存');
             }
           );
+          return;
+        }
+
+        const editTxBtn = e.target.closest('[data-edit-tx]');
+        if (editTxBtn) {
+          const tx = state.transactions.find(function (t) { return t.id === editTxBtn.getAttribute('data-edit-tx'); });
+          if (!tx) return;
+          document.getElementById('edit-tx-id').value = tx.id;
+          document.getElementById('edit-tx-date').value = tx.date || getTodayStr();
+          document.getElementById('edit-tx-mode').value = tx.mode || 'card';
+          document.getElementById('edit-tx-amount').value = tx.amount || 0;
+          document.getElementById('edit-tx-inst-terms').value = tx.installmentTerms || 1;
+          document.getElementById('edit-tx-paid-terms').value = tx.paidTerms || 0;
+
+          document.getElementById('edit-tx-category').innerHTML = state.categories.map(function (cat) {
+            return '<option value="' + escapeHtml(cat.name) + '">' + escapeHtml(cat.emoji) + ' ' + escapeHtml(cat.name) + '</option>';
+          }).join('');
+          if (state.categories.some(function (c) { return c.name === tx.category; })) {
+            document.getElementById('edit-tx-category').value = tx.category;
+          }
+
+          document.getElementById('edit-tx-subitem').value = tx.subItem || '';
+          document.getElementById('edit-tx-note').value = tx.note || '';
+          populateEditTxTargetOptions(tx.mode || 'card', tx.targetId);
+          renderEditTxSubItemChips();
+          document.getElementById('modal-edit-transaction').classList.remove('hidden');
+          return;
+        }
+
+        const editSubChip = e.target.closest('[data-pick-edit-subitem]');
+        if (editSubChip) {
+          document.getElementById('edit-tx-subitem').value = editSubChip.getAttribute('data-pick-edit-subitem');
           return;
         }
 
